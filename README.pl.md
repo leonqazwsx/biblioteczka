@@ -6,15 +6,13 @@ Interaktywna tapeta Windows z biblioteczką przeczytanych książek. Książki s
 
 Wszystko działa lokalnie i bez konta. Internet jest potrzebny tylko do wyszukiwania książek i okładek. Aplikacja nie wysyła żadnych danych o użyciu.
 
-> Projekt jest w trakcie przejścia z wersji opartej na Lively Wallpaper na samodzielną aplikację Windows. Plan: [CLAUDE.md](CLAUDE.md).
-
 ## Jak to działa
 
 - **`host/`** – aplikacja Windows w C#/.NET 10 (WinForms + WebView2). Wyświetla tapetę między tapetą systemu a ikonami pulpitu, przekazuje do niej mysz, wstrzymuje ją przy grach i filmach na pełnym ekranie, otwiera panel we własnym oknie i zarządza ikoną w zasobniku oraz autostartem.
 - **`src/`** – lokalny serwer Node.js 24, uruchamiany przez aplikację jako proces pomocniczy. Przechowuje kolekcję i łączy się z katalogami.
 - **`public/`** – panel (`manager`) i tapeta (`wallpaper`) jako strony WWW, wyświetlane w WebView2.
 
-Kolekcja jest zapisywana w `Dokumenty\Biblioteczka` (`library.json`, okładki, grzbiety), więc przetrwa odinstalowanie aplikacji. Przy pierwszym uruchomieniu aplikacja proponuje skopiowanie kolekcji ze starszej wersji.
+Kolekcja jest zapisywana w `Dokumenty\Biblioteczka` (`library.json`, okładki, grzbiety), więc przetrwa odinstalowanie aplikacji.
 
 Interfejs jest dostępny po polsku i angielsku i dopasowuje się do języka Windows. Opis funkcji: [docs/funkcje.md](docs/funkcje.md).
 

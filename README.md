@@ -6,15 +6,13 @@ An interactive Windows wallpaper that shows the books you have read on a bookshe
 
 Everything runs locally, with no account. The internet is only needed to search for books and covers. The app sends no usage data.
 
-> The project is moving from a Lively Wallpaper add-on to a standalone Windows app. Plan: [CLAUDE.md](CLAUDE.md) (in Polish).
-
 ## How it works
 
 - **`host/`** – the Windows app in C#/.NET 10 (WinForms + WebView2). It places the wallpaper between the Windows wallpaper and the desktop icons, forwards the mouse to it, pauses it under fullscreen games and videos, opens the panel in its own window and owns the tray icon and start-with-Windows.
 - **`src/`** – a local Node.js 24 server, started by the app as a helper process. It stores the collection and talks to the book catalogs.
 - **`public/`** – the panel (`manager`) and the wallpaper (`wallpaper`) as web pages shown in WebView2.
 
-The collection is saved in `Documents\Biblioteczka` (`library.json`, covers, spines), so it survives uninstalling the app. On first start the app offers to copy the collection from an older version.
+The collection is saved in `Documents\Biblioteczka` (`library.json`, covers, spines), so it survives uninstalling the app.
 
 The interface is available in English and Polish and follows the Windows display language. Detailed feature notes (in Polish): [docs/funkcje.md](docs/funkcje.md).
 

@@ -10,6 +10,10 @@ Okładka jest dekodowana przed pokazaniem, a model przygotowywany w rozmiarze do
 
 Zbliż kursor do prawego dolnego rogu tapety, aby ujawnić zębatkę „Ustawienia”. Kliknięcie otwiera okno panelu i pozostawia tapetę na pulpicie. Przycisk jest dostępny również klawiszem Tab; znika po odsunięciu kursora.
 
+Pusta kolekcja pokazuje na tapecie kartę „Twoja biblioteczka jest pusta” z przyciskiem „Dodaj pierwszą książkę”, który otwiera panel od razu na formularzu dodawania. Panel wita trzema krokami: dodaj pierwszą książkę, wybierz pokój, dołącz listę z Goodreads lub przywróć kopię. Karta i powitanie znikają po dodaniu pierwszej książki.
+
+Zakładka **Tapeta** zbiera wszystko, co widać na pulpicie: podgląd tapety na żywo (przyklejony u góry podczas przewijania), pokój, światło, sposób ułożenia i kolejność książek, rozmiar książek i miejsce na ikony oraz zwinięte „Własne rozmieszczenie”. Zmiany zapisują się od razu, z wyjątkiem edytora rozmieszczenia, który ma własny przycisk zapisu.
+
 W pokoju **6 · Niska biblioteka z widokiem** książki zaczynają się przy wewnętrznej lewej ściance każdej z dwunastu wnęk. Pomiar uwzględnia metalowe przegrody; linia oparcia i przednia krawędź półek pozostają bez zmian.
 
 Po wybraniu książki program próbuje pobrać okładkę wskazanego wydania. „Wybierz inną okładkę” lub „Znajdź okładkę” otwiera do dwunastu propozycji z Open Library i Inventaire, w tym potwierdzone inne wydania tej samej powieści. Karty pokazują język, wydawcę, rok i źródło, jeśli katalog je zna. Wybór grafiki nie zmienia ISBN, tytułu ani autora. Okładka i podgląd grzbietu zmieniają się w szkicu; zatwierdzasz je razem z książką. Plik i link nadal są dostępne.
@@ -18,9 +22,9 @@ Pobieranie ponawia chwilowy błąd najwyżej raz, respektuje limity źródeł i 
 
 Wszystkie dziesięć pokoi ma osobno zmierzoną linię oparcia książek i przednią krawędź półki. Maski nie odcinają dołu grzbietów ani cienia przy podstawie; ustawienie zachowuje proporcje po zmianie rozmiaru i podczas wysuwania książki.
 
-Nowe pokoje zachowują numery z galerii: **1 · Nisze w tynku**, **4 · Regał jako przegroda**, **5 · Zawieszone linie**, **6 · Niska biblioteka z widokiem**. Wybierz je w **Ustawienia → Wygląd → Pokój**. Każdy ma dwanaście półek oraz wariant dzienny i wieczorny. Tła są puste; wyświetlane książki pochodzą z kolekcji.
+Nowe pokoje zachowują numery z galerii: **1 · Nisze w tynku**, **4 · Regał jako przegroda**, **5 · Zawieszone linie**, **6 · Niska biblioteka z widokiem**. Wybierz je w zakładce **Tapeta → Pokój**. Każdy ma dwanaście półek oraz wariant dzienny i wieczorny. Tła są puste; wyświetlane książki pochodzą z kolekcji.
 
-Zmiana pokoju zachowuje wybrany widok książek. **Ustawienia → Tapeta → Widok książek** pozwala włączyć miesiące wybranego roku albo gatunki; starsze pokoje pokazują gatunki i zachowują roczny wybór na powrót do pokoju z dwunastoma półkami. Miesiące zajmują stałe półki wierszami od lewej do prawej, bez tabliczek na zdjęciu. Decyduje zapisana data przeczytania; książki bez daty pozostają w kolekcji i są widoczne w panelu oraz układzie gatunków. Aplikacja nie dopisuje dat. Pełny miesiąc korzysta z kolejnych stron tej samej półki, bez zmniejszania książek. Ręczne rozmieszczenie jest dostępne w widoku gatunków i pozostaje zapamiętane po przełączeniu na miesiące.
+Zmiana pokoju zachowuje wybrany widok książek. **Tapeta → Jak ułożyć książki** pozwala włączyć miesiące wybranego roku albo gatunki; starsze pokoje pokazują gatunki i zachowują roczny wybór na powrót do pokoju z dwunastoma półkami. Miesiące zajmują stałe półki wierszami od lewej do prawej, bez tabliczek na zdjęciu. Decyduje zapisana data przeczytania; książki bez daty pozostają w kolekcji i są widoczne w panelu oraz układzie gatunków. Aplikacja nie dopisuje dat. Pełny miesiąc korzysta z kolejnych stron tej samej półki, bez zmniejszania książek. Ręczne rozmieszczenie jest dostępne w widoku gatunków i pozostaje zapamiętane po przełączeniu na miesiące.
 
 Nowe pokoje zachowują wszystkie dwanaście pól także na szerszym ekranie. Poza proporcjami fotografii aplikacja przedłuża jej spokojny lewy brzeg lub podłogę; najlepiej zachowany oryginalny kadr ma proporcje 16:9.
 
@@ -42,9 +46,9 @@ Galeria i opcjonalna Lista mają wyszukiwanie we własnej kolekcji (tytuł, auto
 
 Interaktywna tapeta na Windows: dziesięć realistycznych pomieszczeń oraz lokalny panel kolekcji. Książka delikatnie wysuwa się po najechaniu lub fokusie klawiatury. Kliknięcie otwiera jej kartę. Duża kolekcja ma kolejne strony.
 
-Ustawienia → Wygląd → Pokój: Orzechowy pokój, Jasny dąb, Zielona biblioteka, Czytelnia przy oknie, Orzechowa biblioteka i Granatowy gabinet. Każdy ma dopasowane pozycje książek, z miejscem pozostawionym dla lamp i roślin. Zmiana pomieszczenia zachowuje kolekcję. Wszystkie sześć wnętrz ma warianty Dzień i Wieczór.
+Tapeta → Pokój: Orzechowy pokój, Jasny dąb, Zielona biblioteka, Czytelnia przy oknie, Orzechowa biblioteka i Granatowy gabinet. Każdy ma dopasowane pozycje książek, z miejscem pozostawionym dla lamp i roślin. Zmiana pomieszczenia zachowuje kolekcję. Wszystkie sześć wnętrz ma warianty Dzień i Wieczór.
 
-Ustawienia → Wygląd → Światło w pokoju: wybierz Dzień, Wieczór, Zgodnie z motywem lub Automatycznie. Tryb automatyczny używa lokalnego zegara komputera: dzień od 07:00 do 19:00, poza tym wieczór. Motyw panelu jest osobny. Domyślnie światło jest zgodne z motywem: jasny/dzień, ciemny/wieczór. Tła i przysłaniające podstawę książek fronty półek korzystają z tej samej fotografii; pora dnia nie zmienia geometrii wnętrza.
+Tapeta → Światło: wybierz Dzień, Wieczór, Zgodnie z motywem lub Automatycznie. Tryb automatyczny używa lokalnego zegara komputera: dzień od 07:00 do 19:00, poza tym wieczór. Motyw panelu wybierasz przełącznikiem w rogu panelu: Windows (domyślnie, zgodnie z trybem jasnym lub ciemnym systemu), Jasny albo Ciemny. Domyślnie światło jest zgodne z motywem: jasny/dzień, ciemny/wieczór. Tła i przysłaniające podstawę książek fronty półek korzystają z tej samej fotografii; pora dnia nie zmienia geometrii wnętrza.
 
 Pokój wypełnia cały ekran bez jednolitych pasów, zachowując proporcje. Przy innych proporcjach monitora przycinany jest lewy brzeg lub dół pokoju. Ustawienie miejsca na ikony rezerwuje obszar bez książek, zamiast zmniejszać zdjęcie. Książki trafiają tylko do widocznych części półek; na bardzo szerokim ekranie kolekcja korzysta z mniejszej liczby wnęk i kolejnych stron.
 
@@ -56,9 +60,9 @@ Podgląd formularza i tapeta korzystają z tego samego grzbietu. Bez ilustracji 
 
 Katalog proponuje kategorię na podstawie tematów książki. Możesz wybrać inną półkę przed zapisem lub później w edytorze. Jeśli proponowanego gatunku jeszcze nie ma, opcja „nowa półka” utworzy go razem z książką. Brak albo sprzeczne metadane dają propozycję Pozostałe. Zapisane książki zachowują dotychczasowe kategorie; program nie przenosi ich w tle. Przemianowane półki są dopasowywane po obecnej nazwie.
 
-W pasku kolekcji wybierz kolejność ręczną, tytuł A–Z/Z–A lub datę przeczytania od najnowszej/najstarszej. Ten sam tryb obowiązuje na tapecie. Wszystkie książki w panelu sortowane są wspólnie; filtrowanie półki ogranicza widok do niej. Tapeta zachowuje wybrane grupowanie. Brak daty zawsze trafia na koniec. Powrót do ręcznej kolejności przywraca poprzedni układ; wtedy przeciąganie i akcje Przesuń w menu Więcej zmieniają kolejność. Zarządzanie półkami: Zarządzaj półkami nad Galerią. Usuwając półkę z książkami, wybierz półkę docelową.
+W pasku kolekcji wybierz kolejność ręczną, tytuł A–Z/Z–A lub datę przeczytania od najnowszej/najstarszej. To sortowanie służy tylko do przeglądania listy i jest zapamiętywane w panelu; kolejność na tapecie ustawiasz osobno w **Tapeta → Jak ułożyć książki → Kolejność na tapecie**. Wszystkie książki w panelu sortowane są wspólnie; filtrowanie półki ogranicza widok do niej. Tapeta zachowuje wybrane grupowanie. Brak daty zawsze trafia na koniec. Powrót do ręcznej kolejności przywraca poprzedni układ; wtedy przeciąganie i akcje Przesuń w menu Więcej zmieniają kolejność. Zarządzanie półkami: Zarządzaj półkami nad Galerią. Usuwając półkę z książkami, wybierz półkę docelową.
 
-Ustawienia → Tapeta → Rozmiar książek: proporcje są dobrane do mebli w każdym wnętrzu. Wyższa wnęka zostawia więcej miejsca nad książką. Suwak 60–140% zapamiętuje regulację osobno dla każdego pokoju; Przywróć 100% wraca do dobranej wartości. Długie tytuły mogą być skrócone na grzbiecie, pełną nazwę odczytasz po najechaniu albo kliknięciu.
+Tapeta → Rozmiar książek i miejsce na ikony: proporcje są dobrane do mebli w każdym wnętrzu. Wyższa wnęka zostawia więcej miejsca nad książką. Suwak 60–140% zapamiętuje regulację osobno dla każdego pokoju i zapisuje ją od razu; Przywróć 100% wraca do dobranej wartości. Długie tytuły mogą być skrócone na grzbiecie, pełną nazwę odczytasz po najechaniu albo kliknięciu.
 
 W edytorze możesz podać opcjonalną datę ostatniego przeczytania. Panel i tapeta pokazują „Przeczytano: DD.MM.RRRR”. Starsze książki pozostają bez daty, dopóki jej nie uzupełnisz. Zmiana gatunku zachowuje datę; można ją poprawić albo usunąć w formularzu. Eksport i import przenoszą datę bez zmiany dnia przez strefę czasową.
 
@@ -82,7 +86,7 @@ Automatyczne generowanie ilustracji przez AI zostało wycofane. Grzbiety powstaj
 
 ## Dołączenie książek z Goodreads
 
-Ustawienia → **Dołącz z Goodreads (CSV)**. Wybierz lokalny eksport CSV, sprawdź podgląd i zaznacz książki. Import dołącza wyłącznie pozycje oznaczone jako przeczytane w Goodreads. Pozostałe są pokazane jako pominięte i nie można ich zaznaczyć. Możesz poprawić proponowany gatunek. Przycisk „Dołącz” dodaje cały wybrany zestaw jednym zapisem, zachowując dotychczasowe książki, poprawki, obrazy, ustawienia i układy. Ten import **dołącza** książki; przywracanie JSON nadal **zastępuje** kolekcję.
+Ustawienia → **Import z Goodreads (CSV)**. Wybierz lokalny eksport CSV, sprawdź podgląd i zaznacz książki. Import dołącza wyłącznie pozycje oznaczone jako przeczytane w Goodreads. Pozostałe są pokazane jako pominięte i nie można ich zaznaczyć. Możesz poprawić proponowany gatunek. Przycisk „Dołącz” dodaje cały wybrany zestaw jednym zapisem, zachowując dotychczasowe książki, poprawki, obrazy, ustawienia i układy. Ten import **dołącza** książki; przywracanie JSON nadal **zastępuje** kolekcję.
 
 Duplikaty rozpoznawane są po identyfikatorze Goodreads, ISBN (także para ISBN10/ISBN13) lub tytule i głównym autorze, gdy brakuje wspólnych silnych identyfikatorów. Różne zidentyfikowane wydania pozostają osobnymi książkami. Import nie zmienia daty ani innych danych istniejącej książki. Półki z CSV proponują kategorię; osobiste nieznane tagi nie tworzą automatycznie nowych półek. Dodatkowych autorów zachowujemy jako jeden wpis ze wskazówką, aby sprawdzić podział w zwykłym edytorze.
 
@@ -96,7 +100,7 @@ Nie jest to synchronizacja konta Goodreads. Zapis CSV działa offline. Pole `goo
 
 Dostępnych jest 29 proponowanych gatunków, m.in. Horror, Poezja, Psychologia, Filozofia, Technologia, Podróże, Kulinaria, Sport, Sztuka i Religia i duchowość. Wybierz nową kategorię w edytorze albo w Zarządzaj półkami. Tworzone są tylko wybrane półki; ręczne przypisania istniejących książek pozostają zachowane. Równoważne ISBN-10/ISBN-13 nie tworzą nowego duplikatu.
 
-Ustawienia → Kolekcja zawierają import, kopię JSON i raport obrazów na dysku. Porządkowanie chroni aktualną kolekcję, poprzedni stan, cache i zadania AI oraz obrazy z ostatnich siedmiu dni. Nieużywane pliki najpierw trafiają do odwracalnej kwarantanny. Dopiero po 30 dniach, ponownej kontroli odniesień i wyraźnym potwierdzeniu można usunąć je trwale. Kwarantanna sama nie zwalnia miejsca. Niespójne dane blokują sprzątanie.
+Ustawienia zawierają kopię zapasową (eksport i przywracanie), import z Goodreads, uruchamianie z Windows, informacje o aplikacji z raportem o problemie, a w sekcji **Zaawansowane** raport obrazów na dysku. Porządkowanie chroni aktualną kolekcję, poprzedni stan, cache oraz obrazy z ostatnich siedmiu dni. Nieużywane pliki najpierw trafiają do odwracalnej kwarantanny. Dopiero po 30 dniach, ponownej kontroli odniesień i wyraźnym potwierdzeniu można usunąć je trwale. Kwarantanna sama nie zwalnia miejsca. Niespójne dane blokują sprzątanie.
 
 Jedna instancja ma prawo zapisu do danego folderu danych. Podgląd przywracania jest związany z wersją kolekcji; zmiana w innym oknie wymaga ponownego podglądu.
 
