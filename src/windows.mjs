@@ -4,7 +4,7 @@ import { problem } from './domain.mjs';
 import { t } from '../public/shared/i18n.mjs';
 
 const executeDefault = promisify(execFile);
-const ACTIONS = new Set(['status', 'enable', 'disable', 'open-settings', 'report']);
+const ACTIONS = new Set(['status', 'enable', 'disable', 'open-settings', 'add-book', 'report']);
 
 /**
  * Windows features (start with Windows, opening the panel window) belong to the .NET host
@@ -20,6 +20,11 @@ export function createWindowsIntegration({
   const unsupported = { supported: false, autostart: false, conflict: false, canEnable: false };
   const available = platform === 'win32' && typeof hostExe === 'string' && hostExe.length > 0;
   let opening;
+  const opened = (result) => {
+    if (result.opened !== true)
+      throw problem('WINDOWS_UNAVAILABLE', t('Nie udało się otworzyć panelu. Spróbuj ponownie.'));
+    return { opened: true };
+  };
 
   async function control(action) {
     if (!ACTIONS.has(action)) throw problem('INVALID', t('Nieznane polecenie Windows.'));
@@ -27,7 +32,7 @@ export function createWindowsIntegration({
       if (action === 'status') return { ...unsupported };
       throw problem(
         'WINDOWS_UNAVAILABLE',
-        action === 'open-settings'
+        action === 'open-settings' || action === 'add-book'
           ? t('Panel otwiera się z aplikacji Biblioteczka.')
           : action === 'report'
             ? t('Raport jest dostępny w aplikacji Biblioteczka dla Windows.')
@@ -46,7 +51,7 @@ export function createWindowsIntegration({
     } catch {
       throw problem(
         'WINDOWS_UNAVAILABLE',
-        action === 'open-settings'
+        action === 'open-settings' || action === 'add-book'
           ? t('Nie udało się otworzyć panelu. Spróbuj ponownie.')
           : t('Nie udało się odczytać ustawień Windows. Spróbuj uruchomić Biblioteczkę ponownie.'),
       );
@@ -71,18 +76,13 @@ export function createWindowsIntegration({
         throw problem('WINDOWS_UNAVAILABLE', t('Nieprawidłowa odpowiedź aplikacji.'));
       return { report: result.report };
     },
-    openSettings: async () => {
+    /** Opens the panel; intent 'add-book' opens it on the add form (empty-collection card). */
+    openSettings: async (intent) => {
       if (!Number.isSafeInteger(port) || port < 1 || port > 65535)
         throw problem('INVALID', t('Nieprawidłowy port.'));
+      if (intent === 'add-book') return control('add-book').then(opened);
       opening ??= control('open-settings')
-        .then((result) => {
-          if (result.opened !== true)
-            throw problem(
-              'WINDOWS_UNAVAILABLE',
-              t('Nie udało się otworzyć panelu. Spróbuj ponownie.'),
-            );
-          return { opened: true };
-        })
+        .then(opened)
         .finally(() => {
           opening = null;
         });

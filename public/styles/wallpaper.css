@@ -335,3 +335,73 @@ body[data-scene-lighting='evening'] .wallpaper-settings {
 [data-preview='true'] #book-picker-open {
   display: none;
 }
+
+/* Empty collection: one calm card over the furniture, right of the space kept for icons. */
+.empty-shelf {
+  --entry-ink: #28332d;
+  --entry-bg: #f7f3e9f2;
+  position: fixed;
+  top: 46%;
+  left: calc(var(--icon-space, 20vw) + (100vw - var(--icon-space, 20vw)) / 2);
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  width: min(380px, calc(100vw - var(--icon-space, 20vw) - 48px));
+  padding: 26px 28px 22px;
+  border: 1px solid #8b8d8060;
+  border-radius: 14px;
+  color: var(--entry-ink);
+  background: var(--entry-bg);
+  box-shadow: 0 18px 48px #0003;
+  text-align: center;
+  font-family: 'Segoe UI', sans-serif;
+}
+body[data-scene-lighting='evening'] .empty-shelf {
+  --entry-ink: #f5eddf;
+  --entry-bg: #242a26f2;
+}
+.empty-shelf[hidden] {
+  display: none;
+}
+.empty-shelf h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.empty-shelf p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.empty-shelf button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  color: #f8f5ee;
+  background: #3f5a45;
+  font:
+    600 14px 'Segoe UI',
+    sans-serif;
+  cursor: pointer;
+}
+body[data-scene-lighting='evening'] .empty-shelf button {
+  color: #1f2620;
+  background: #a9c6a8;
+}
+.empty-shelf button:hover {
+  filter: brightness(1.08);
+}
+.empty-shelf button:focus-visible {
+  outline: 2px solid var(--entry-ink);
+  outline-offset: 3px;
+}
+.empty-shelf button[aria-disabled='true'] {
+  cursor: wait;
+  opacity: 0.6;
+}
+.empty-shelf .empty-shelf-status {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.empty-shelf .empty-shelf-status:empty {
+  display: none;
+}

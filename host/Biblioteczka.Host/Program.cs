@@ -53,6 +53,7 @@ internal static class Program
                 "enable" => WriteControl(autostart.Set(true)),
                 "disable" => WriteControl(autostart.Set(false)),
                 "open-settings" => WriteControl(new { opened = ShellWindow.SignalOpenPanel(options.Port) }),
+                "add-book" => WriteControl(new { opened = ShellWindow.SignalOpenPanel(options.Port, ShellWindow.OpenPanelAddBook) }),
                 "report" => WriteControl(new { report = ProblemReport.Build(options, "not checked (copied from the panel; see the log below)", ProblemReport.ReadLogTail(options.LogFile, 60)) }),
                 _ => WriteControl(new { error = L.T("Nieznane polecenie.") }, 2),
             };

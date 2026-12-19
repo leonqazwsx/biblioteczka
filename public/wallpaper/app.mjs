@@ -50,6 +50,22 @@ const settingsEntry = createSettingsEntry({
     return request('/api/windows/open-settings', { method: 'POST', body: {} });
   },
 });
+const emptyAdd = document.querySelector('#empty-shelf-add'),
+  emptyStatus = document.querySelector('#empty-shelf-status');
+emptyAdd.onclick = async () => {
+  if (emptyAdd.getAttribute('aria-disabled') === 'true') return;
+  emptyAdd.setAttribute('aria-disabled', 'true');
+  emptyStatus.textContent = '';
+  try {
+    await api.bootstrap();
+    await request('/api/windows/open-settings', { method: 'POST', body: { intent: 'add-book' } });
+  } catch (error) {
+    emptyStatus.textContent =
+      error.message || t('Nie udało się otworzyć panelu. Spróbuj ponownie.');
+  } finally {
+    emptyAdd.removeAttribute('aria-disabled');
+  }
+};
 function hideTooltip() {
   tooltip.hidden = true;
 }
@@ -108,6 +124,13 @@ function render() {
   });
   page = result.page;
   picker.update(result.books);
+  const empty = !state.books.length;
+  document.querySelector('#empty-shelf').hidden = !empty;
+  document.querySelector('#book-picker-open').hidden = empty;
+  document.documentElement.style.setProperty(
+    '--icon-space',
+    (state.settings.iconSpace ?? 0.2) * 100 + 'vw',
+  );
   document.querySelector('#pages').hidden = result.pageCount < 2;
   document.querySelector('#previous').disabled = page === 0;
   document.querySelector('#next').disabled = page === result.pageCount - 1;

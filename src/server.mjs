@@ -315,19 +315,16 @@ export function createAppServer({
         );
       }
       if (route === '/api/windows/open-settings') {
-        if (
-          !input ||
-          typeof input !== 'object' ||
-          Array.isArray(input) ||
-          Object.keys(input).length
-        )
+        const keys =
+          input && typeof input === 'object' && !Array.isArray(input) ? Object.keys(input) : null;
+        if (!keys || !(keys.length === 0 || (keys.length === 1 && input.intent === 'add-book')))
           throw problem('INVALID', t('Nieprawidłowe żądanie otwarcia ustawień.'));
         if (typeof windows?.openSettings !== 'function')
           throw problem(
             'WINDOWS_UNAVAILABLE',
             t('Otwieranie ustawień w przeglądarce jest niedostępne.'),
           );
-        return json(res, 200, await windows.openSettings());
+        return json(res, 200, await windows.openSettings(input.intent));
       }
       if (route === '/api/windows/report') {
         if (

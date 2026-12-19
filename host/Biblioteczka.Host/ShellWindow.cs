@@ -18,11 +18,14 @@ internal sealed class ShellWindow : NativeWindow, IDisposable
     /// <summary>Window title other processes use to find the running instance for a given port.</summary>
     public static string CaptionFor(int port) => "Biblioteczka.ShellWindow." + port;
 
+    /// <summary>WPARAM of <see cref="OpenPanelMessage"/>: open the panel on the "add book" form.</summary>
+    public const int OpenPanelAddBook = 1;
+
     /// <summary>Asks the instance running on <paramref name="port"/> to open its panel.</summary>
-    public static bool SignalOpenPanel(int port)
+    public static bool SignalOpenPanel(int port, int intent = 0)
     {
         var window = Native.FindWindow(null, CaptionFor(port));
-        return window != IntPtr.Zero && Native.PostMessage(window, (uint)OpenPanelMessage, IntPtr.Zero, IntPtr.Zero);
+        return window != IntPtr.Zero && Native.PostMessage(window, (uint)OpenPanelMessage, intent, IntPtr.Zero);
     }
 
     public ShellWindow(int port)
@@ -44,12 +47,12 @@ internal sealed class ShellWindow : NativeWindow, IDisposable
 
     public event Action? ExplorerRestarted;
 
-    public event Action? OpenPanelRequested;
+    public event Action<int>? OpenPanelRequested;
 
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == (int)Native.WM_INPUT) ReadRawInput(m.LParam);
-        else if (m.Msg == OpenPanelMessage) OpenPanelRequested?.Invoke();
+        else if (m.Msg == OpenPanelMessage) OpenPanelRequested?.Invoke((int)m.WParam);
         else if (TaskbarCreated != 0 && m.Msg == (int)TaskbarCreated) ExplorerRestarted?.Invoke();
         base.WndProc(ref m);
     }

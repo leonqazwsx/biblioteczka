@@ -41,7 +41,7 @@ internal sealed class HostContext : ApplicationContext
             Log.Info("Explorer restarted (TaskbarCreated).");
             if (!IsAttached()) _ = RebuildWallpaperAsync();
         };
-        _shell.OpenPanelRequested += OpenPanel;
+        _shell.OpenPanelRequested += intent => OpenPanel(intent == ShellWindow.OpenPanelAddBook ? "#add" : null);
         _server.Restarted += () => _ui.Post(_ => _wallpaper?.Reload(), null);
         _server.GaveUp += () => _ui.Post(_ =>
             Notify(L.T("Serwer kolekcji przestał działać. Zamknij Biblioteczkę i uruchom ją ponownie."), ToolTipIcon.Error), null);
@@ -224,15 +224,17 @@ internal sealed class HostContext : ApplicationContext
             ToolTipIcon.Warning);
     }
 
-    private void OpenPanel()
+    /// <param name="route">Optional panel hash, e.g. "#add" from the wallpaper's empty-collection card.</param>
+    private void OpenPanel(string? route = null)
     {
         if (!_ready || _environment is null || _exiting) return;
         if (_panel is { IsDisposed: false })
         {
             _panel.BringToFront(restore: true);
+            if (route is not null) _panel.ShowRoute(route);
             return;
         }
-        _panel = new PanelWindow(_options.Origin, _environment, _icon);
+        _panel = new PanelWindow(_options.Origin, _environment, _icon, route);
         _panel.FormClosed += (_, _) =>
         {
             _panel?.Dispose();

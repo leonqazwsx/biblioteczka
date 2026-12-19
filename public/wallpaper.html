@@ -24,6 +24,12 @@
       <div id="card-content"></div>
     </dialog>
     <div id="tooltip" role="tooltip" hidden></div>
+    <section id="empty-shelf" class="empty-shelf" aria-labelledby="empty-shelf-title" hidden>
+      <h2 id="empty-shelf-title">Twoja biblioteczka jest pusta</h2>
+      <p>Dodaj pierwszą książkę, a stanie na półce.</p>
+      <button type="button" id="empty-shelf-add">Dodaj pierwszą książkę</button>
+      <p id="empty-shelf-status" class="empty-shelf-status" role="status" aria-live="polite"></p>
+    </section>
     <div id="wallpaper-settings" class="wallpaper-settings" data-visible="false">
       <button type="button" id="wallpaper-settings-open" aria-label="Ustawienia">
         <svg

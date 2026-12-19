@@ -148,3 +148,26 @@ test('the problem report comes from the host and is only available with it', asy
   });
   await assert.rejects(broken.report(), (e) => e.code === 'WINDOWS_UNAVAILABLE');
 });
+
+test('opening the add form asks the host for its own fixed action', async () => {
+  const host = fakeHost({ opened: true });
+  const windows = createWindowsIntegration({
+    hostExe: HOST,
+    port: 47831,
+    platform: 'win32',
+    execute: host.execute,
+  });
+  assert.deepEqual(await windows.openSettings('add-book'), { opened: true });
+  assert.deepEqual(await windows.openSettings(), { opened: true });
+  assert.deepEqual(
+    host.calls.map((call) => call.args[1]),
+    ['add-book', 'open-settings'],
+  );
+  const closed = createWindowsIntegration({
+    hostExe: HOST,
+    port: 47831,
+    platform: 'win32',
+    execute: fakeHost({ opened: false }).execute,
+  });
+  await assert.rejects(closed.openSettings('add-book'), (e) => e.code === 'WINDOWS_UNAVAILABLE');
+});

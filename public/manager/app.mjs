@@ -265,9 +265,7 @@ function navigate(next, filter = null) {
   render();
   window.scrollTo(0, 0);
   if (importPanel?.isDirty())
-    notice(
-      t('Podgląd importu zachowano. Wróć do Ustawień → Kolekcja, aby go dołączyć lub odrzucić.'),
-    );
+    notice(t('Podgląd importu zachowano. Wróć do Ustawień, aby go dołączyć lub odrzucić.'));
   else if (layoutPanel?.isDirty())
     notice(
       t('Szkic rozmieszczenia zachowano. Wróć do zakładki Tapeta, aby go zapisać lub cofnąć.'),
@@ -292,7 +290,9 @@ function syncRoute(replace = true) {
 }
 function restoreRoute() {
   navigationReady = true;
-  const route = readRoute(location.hash, state.shelves);
+  // "#add" comes from the wallpaper's empty-collection card: show the books and the add form.
+  const adding = location.hash === '#add';
+  const route = readRoute(adding ? '#books' : location.hash, state.shelves);
   view = route.view;
   shelfFilter = route.shelfId;
   collectionQuery = route.query;
@@ -301,6 +301,10 @@ function restoreRoute() {
   collectionMode = route.mode;
   render();
   window.scrollTo(0, 0);
+  if (adding) {
+    syncRoute();
+    if ($('editor').hidden) showEditor();
+  }
 }
 addEventListener('popstate', () => {
   if (state) restoreRoute();
@@ -415,6 +419,11 @@ function renderBooks(main, toolRoot = main) {
     shelfFilter ? state.shelves.find((s) => s.id === shelfFilter)?.name : t('Moja biblioteczka'),
     result.total + ' ' + countLabel,
   );
+  // First run: the toolbar has nothing to search or sort yet.
+  if (!state.books.length) {
+    renderWelcome(main);
+    return;
+  }
   const bar = el('div', 'collection-toolbar'),
     search = el('input', 'collection-search');
   search.id = 'collection-search';
@@ -874,6 +883,42 @@ function renderSettings(main) {
   advanced.append(storage);
   main.append(advanced);
   renderStorageSettings(storage, { request });
+}
+
+/** First run: three short steps instead of a wizard; gone once the first book is added. */
+function renderWelcome(main) {
+  const welcome = el('section', 'welcome');
+  welcome.append(
+    el('h2', '', t('Witaj w Biblioteczce')),
+    el(
+      'p',
+      'muted',
+      t('Twoje książki staną na półkach tapety, na pulpicie pod ikonami. Wystarczą trzy kroki:'),
+    ),
+  );
+  const steps = el('ol', 'welcome-steps');
+  const step = (title, text, action) => {
+    const item = el('li');
+    item.append(el('h3', '', title), el('p', 'muted', text), action);
+    steps.append(item);
+  };
+  step(
+    t('Dodaj pierwszą książkę'),
+    t('Wyszukaj tytuł lub ISBN albo wpisz książkę ręcznie.'),
+    button(t('Dodaj książkę'), () => showEditor(), 'primary'),
+  );
+  step(
+    t('Wybierz pokój'),
+    t('W zakładce Tapeta ustawisz pokój, światło i układ książek.'),
+    button(t('Otwórz Tapetę'), () => navigate('wallpaper')),
+  );
+  step(
+    t('Masz już listę książek?'),
+    t('Dołącz eksport z Goodreads albo przywróć kopię zapasową w Ustawieniach.'),
+    button(t('Otwórz Ustawienia'), () => navigate('settings')),
+  );
+  welcome.append(steps);
+  main.append(welcome);
 }
 
 function renderWallpaper(main) {

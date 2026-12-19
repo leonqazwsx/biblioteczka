@@ -2159,3 +2159,50 @@ details.settings-section:last-child {
 .report-text[hidden] {
   display: none;
 }
+
+/* First run in the panel. */
+.welcome {
+  max-width: 760px;
+  padding: 10px 0 24px;
+}
+.welcome h2 {
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+.welcome-steps {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.welcome-steps li {
+  position: relative;
+  padding: 18px 20px 18px 64px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  counter-increment: step;
+}
+.welcome-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 20px;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-weight: 700;
+}
+.welcome-steps h3 {
+  margin: 4px 0 4px;
+  font-size: 16px;
+}
+.welcome-steps p {
+  margin: 0 0 12px;
+}

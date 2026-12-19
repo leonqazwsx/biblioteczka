@@ -9,13 +9,15 @@ internal sealed class PanelWindow : Form
 {
     private readonly string _origin;
     private readonly CoreWebView2Environment _environment;
+    private readonly string? _initialRoute;
     private readonly WebView2 _web = new() { Dock = DockStyle.Fill };
     private bool _leaving, _mayClose;
 
-    public PanelWindow(string origin, CoreWebView2Environment environment, Icon icon)
+    public PanelWindow(string origin, CoreWebView2Environment environment, Icon icon, string? route = null)
     {
         _origin = origin;
         _environment = environment;
+        _initialRoute = IsRoute(route) ? route : null;
         Text = "Biblioteczka";
         Icon = icon;
         StartPosition = FormStartPosition.CenterScreen;
@@ -64,7 +66,7 @@ internal sealed class PanelWindow : Form
                     Close();
                 }
             };
-            core.Navigate(_origin + "/manager");
+            core.Navigate(_origin + "/manager" + _initialRoute);
         }
         catch (Exception error)
         {
@@ -105,6 +107,17 @@ internal sealed class PanelWindow : Form
             return;
         }
         base.OnFormClosing(e);
+    }
+
+    private static bool IsRoute(string? route) =>
+        route is not null && route.Length is > 1 and < 40 && route[0] == '#' && route.Skip(1).All(char.IsAsciiLetterLower);
+
+    /// <summary>Moves the open panel to a hash route without reloading it (drafts stay).</summary>
+    public void ShowRoute(string route)
+    {
+        if (!IsRoute(route) || _web.CoreWebView2 is not { } core) return;
+        if (!core.Source.StartsWith(_origin + "/manager", StringComparison.OrdinalIgnoreCase)) return;
+        _ = core.ExecuteScriptAsync("location.hash = " + System.Text.Json.JsonSerializer.Serialize(route) + ";");
     }
 
     public void BringToFront(bool restore)

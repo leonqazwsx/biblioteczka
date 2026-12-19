@@ -134,3 +134,20 @@ test('settings opening has an explicit unavailable error and never changes state
     assert.deepEqual(a.store.read(), before);
   }
 });
+test('the empty-collection card may ask only for the add-book form', async (t) => {
+  const intents = [];
+  const a = await app(t, {
+    openSettings: async (intent) => {
+      intents.push(intent);
+      return { opened: true };
+    },
+  });
+  assert.equal((await a.post({ intent: 'add-book' })).status, 200);
+  for (const input of [
+    { intent: 'delete-all' },
+    { intent: 'add-book', url: 'https://example.org' },
+    { intent: '' },
+  ])
+    assert.equal((await a.post(input)).status, 400);
+  assert.deepEqual(intents, ['add-book']);
+});
