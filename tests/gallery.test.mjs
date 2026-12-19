@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { THEMES } from '../public/shared/theme.mjs';
 import { locale, t } from '../public/shared/i18n.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -68,6 +69,7 @@ function library(
     t,
     locale,
     state,
+    panelSort: sort,
     selectionMode: false,
     selectedBooks: new Set(),
     bulkDraft: {},
@@ -179,6 +181,7 @@ test('theme controls persist the selected theme through existing settings comman
   };
   const context = vm.createContext({
     t,
+    THEMES,
     $,
     navigate() {},
     showEditor() {},

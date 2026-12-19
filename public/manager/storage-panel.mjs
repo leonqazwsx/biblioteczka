@@ -78,7 +78,7 @@ export async function renderStorageSettings(
         'p',
         'muted',
         t(
-          'Chronimy obrazy używane przez kolekcję, kopię zapasową i AI. Nowe pliki pozostają chronione przez ',
+          'Chronimy obrazy używane przez kolekcję i kopię zapasową. Nowe pliki pozostają chronione przez ',
         ) +
           report.graceDays +
           t(

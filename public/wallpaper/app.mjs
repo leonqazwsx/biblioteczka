@@ -6,7 +6,11 @@ import { readingDateLabel } from '../shared/reading-date.mjs';
 import { watchLighting } from '../shared/lighting-clock.mjs';
 import { createBookPicker } from './book-picker.mjs';
 import { t, translateDocument } from '../shared/i18n.mjs';
+import { effectiveTheme, watchSystemTheme } from '../shared/theme.mjs';
 translateDocument();
+// Shown scaled down inside the panel's Wallpaper tab.
+if (new URLSearchParams(location.search).has('preview'))
+  document.documentElement.dataset.preview = 'true';
 let state,
   page = 0,
   loading = false,
@@ -92,7 +96,7 @@ function render() {
   if (!state) return;
   motion.reset();
   hideTooltip();
-  document.body.dataset.theme = state.settings.theme;
+  document.body.dataset.theme = effectiveTheme(state.settings.theme);
   const result = renderScene(root, {
     state,
     page,
@@ -159,6 +163,10 @@ addEventListener('resize', () => {
 });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refresh();
+});
+// Windows light/dark mode changes the panel theme and, with lighting 'theme', the room's light.
+watchSystemTheme(() => {
+  if (state?.settings.theme === 'system') render();
 });
 const lightingClock = watchLighting({
   getSettings: () => state?.settings ?? { theme: 'light' },

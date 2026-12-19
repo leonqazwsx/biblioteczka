@@ -1,7 +1,9 @@
 import { api, request, el } from '../shared/api.mjs';
 import { collectionView } from './collection-view.mjs';
 import { createRevisionFeed } from './revision-feed.mjs';
-import { readRoute, routeHash, SETTINGS_GROUPS } from './navigation.mjs';
+import { readRoute, routeHash } from './navigation.mjs';
+import { renderWallpaperView, syncWallpaperPreview } from './wallpaper-view.mjs';
+import { renderAboutSettings } from './about-settings.mjs';
 import { renderStorageSettings } from './storage-panel.mjs';
 import { createDraftGuard } from './draft-guard.mjs';
 import { makeSpine } from '../shared/spines.mjs';
@@ -35,6 +37,11 @@ import {
 } from './annual-settings.mjs';
 import { summarizeReadingYear } from '../shared/annual-reading.mjs';
 import { locale, t, translateDocument } from '../shared/i18n.mjs';
+import { THEMES, effectiveTheme, watchSystemTheme } from '../shared/theme.mjs';
+// Windows switched between light and dark mode: repaint when the panel follows it.
+watchSystemTheme(() => {
+  if (state?.settings.theme === 'system') render();
+});
 translateDocument();
 const $ = (id) => document.getElementById(id);
 let connectionSession = null,
@@ -43,9 +50,18 @@ let connectionSession = null,
 let collectionQuery = '',
   galleryPage = 0,
   collectionMode = 'gallery',
-  settingsGroup = 'appearance',
   navigationReady = false;
 const draftGuard = createDraftGuard();
+const PANEL_SORT_KEY = 'biblioteczka.panelSort';
+function readPanelSort() {
+  try {
+    const value = localStorage.getItem(PANEL_SORT_KEY);
+    return SORT_OPTIONS.some(([id]) => id === value) ? value : 'manual';
+  } catch {
+    return 'manual';
+  }
+}
+let panelSort = readPanelSort();
 let selectionMode = false;
 const selectedBooks = new Set();
 let bulkDraft = { shelfId: '', readDate: '' };
@@ -125,7 +141,9 @@ function select(options, value) {
   s.value = value;
   return s;
 }
+let appVersion = '';
 function receiveSessionMetadata(info) {
+  if (info.version) appVersion = info.version;
   const changed = connectionSession && info.sessionId && connectionSession !== info.sessionId;
   if (info.sessionId) connectionSession = info.sessionId;
   const banner = $('recovery-notice');
@@ -259,7 +277,6 @@ function syncRoute(replace = true) {
   if (!navigationReady) return;
   const hash = routeHash({
     view,
-    settingsGroup,
     shelfId: shelfFilter,
     query: collectionQuery,
     status: statusFilter,
@@ -277,7 +294,6 @@ function restoreRoute() {
   navigationReady = true;
   const route = readRoute(location.hash, state.shelves);
   view = route.view;
-  settingsGroup = route.settingsGroup;
   shelfFilter = route.shelfId;
   collectionQuery = route.query;
   statusFilter = route.status;
@@ -297,10 +313,10 @@ function render() {
   const savedFocus = captureManagerFocus();
   const existingIds = new Set(state.books.map((book) => book.id));
   for (const id of selectedBooks) if (!existingIds.has(id)) selectedBooks.delete(id);
-  document.documentElement.dataset.theme = state.settings.theme;
-  document.body.dataset.theme = state.settings.theme;
+  document.documentElement.dataset.theme = effectiveTheme(state.settings.theme);
+  document.body.dataset.theme = effectiveTheme(state.settings.theme);
   $('total').textContent = state.books.length;
-  for (const theme of ['light', 'dark']) {
+  for (const theme of THEMES) {
     const choice = $('theme-' + theme);
     choice.disabled = false;
     choice.setAttribute('aria-pressed', state.settings.theme === theme);
@@ -319,7 +335,7 @@ function render() {
     b.ondrop = (e) => {
       e.preventDefault();
       const id = e.dataTransfer.getData('text/plain');
-      if (state.settings.sort === 'manual' && state.books.some((x) => x.id === id))
+      if (panelSort === 'manual' && state.books.some((x) => x.id === id))
         command({
           type: 'moveBook',
           id,
@@ -355,6 +371,7 @@ function render() {
     enableShelfDrag(main);
   } else if (view === 'settings') renderSettings(main);
   else renderWallpaper(main);
+  syncWallpaperPreview(view === 'wallpaper');
   lightingClock.sync();
   restoreManagerFocus(savedFocus);
   syncRoute(true);
@@ -381,6 +398,7 @@ function enableShelfDrag(main) {
 }
 function renderBooks(main, toolRoot = main) {
   const result = collectionView(state, {
+    sort: panelSort,
     shelfId: shelfFilter,
     status: statusFilter,
     query: collectionQuery,
@@ -410,14 +428,16 @@ function renderBooks(main, toolRoot = main) {
     galleryPage = 0;
     render();
   };
-  const sorting = select(SORT_OPTIONS, state.settings.sort);
+  const sorting = select(SORT_OPTIONS, panelSort);
   sorting.id = 'book-sort';
   sorting.setAttribute('aria-label', t('Sortuj książki'));
   sorting.onchange = () => {
     galleryPage = 0;
-    return command({ type: 'updateSettings', patch: { sort: sorting.value } }).catch((e) =>
-      notice(e.message, true),
-    );
+    panelSort = sorting.value;
+    try {
+      localStorage.setItem(PANEL_SORT_KEY, panelSort);
+    } catch {}
+    render();
   };
   const mode = select(
     [
@@ -477,7 +497,7 @@ function renderBooks(main, toolRoot = main) {
     const position = result.positions.get(b.id) ?? { index: 0, count: 0 };
     const row = createBookCard(b, {
       shelfName: result.shelfNames.get(b.shelfId) ?? '',
-      manual: state.settings.sort === 'manual' && !selectionMode,
+      manual: panelSort === 'manual' && !selectionMode,
       ...position,
       selecting: selectionMode,
       selected: selectedBooks.has(b.id),
@@ -739,87 +759,6 @@ function section(main, title, description) {
   main.append(s);
   return s;
 }
-function renderAnnualSettings(main) {
-  const scene = getRoomScene(state.settings.room ?? DEFAULT_ROOM_ID);
-  if (!scene.annual) return;
-  const annual = section(
-    main,
-    t('Widok książek'),
-    t(
-      'Miesiące układają książki według daty przeczytania, w 12 stałych wnękach. Widok gatunków pozwala też ustawić własne rozmieszczenie.',
-    ),
-  );
-  const grouping = select(
-    [
-      ['months', t('Miesiące wybranego roku')],
-      ['shelves', t('Gatunki')],
-    ],
-    isMonthlyView(state.settings, scene) ? 'months' : 'shelves',
-  );
-  grouping.id = 'settings-grouping';
-  grouping.setAttribute('aria-label', t('Grupowanie książek na tapecie'));
-  grouping.onchange = () =>
-    command({ type: 'updateSettings', patch: { grouping: grouping.value } }).catch((e) =>
-      notice(e.message, true),
-    );
-  annual.append(grouping);
-  const year = readingYearValue(state.settings),
-    form = el('form', 'setting-line'),
-    label = el('label', '', t('Rok przeczytania')),
-    input = el('input'),
-    save = el('button', 'primary', t('Zapisz rok'));
-  input.id = 'settings-reading-year';
-  input.type = 'number';
-  input.min = '1';
-  input.max = '9999';
-  input.step = '1';
-  input.required = true;
-  input.value = year;
-  label.htmlFor = input.id;
-  input.setAttribute('aria-describedby', 'annual-reading-summary');
-  save.type = 'submit';
-  form.append(label, input, save);
-  annual.append(form);
-  const summary = summarizeReadingYear(state.books, year),
-    count = el(
-      'p',
-      'muted',
-      t('Rok {year}: {total} książek · Bez daty: {undated} · Inne lata: {other}', {
-        year,
-        total: summary.total,
-        undated: summary.undated,
-        other: summary.otherYears,
-      }),
-    );
-  count.id = 'annual-reading-summary';
-  count.setAttribute('role', 'status');
-  annual.append(count);
-  annual.append(
-    el(
-      'p',
-      'muted',
-      t(
-        'Książki bez daty pozostają w kolekcji i widoku gatunków. Uzupełnij datę przeczytania w Książkach, aby pokazać je w odpowiednim miesiącu.',
-      ),
-    ),
-    button(t('Otwórz książki'), () => {
-      collectionQuery = '';
-      navigate('books');
-    }),
-  );
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    save.disabled = true;
-    try {
-      await command({ type: 'updateSettings', patch: readingYearPatch(input.value) });
-      notice(t('Rok przeczytania zapisany.'));
-    } catch (error) {
-      notice(error.message, true);
-    } finally {
-      if (save.isConnected) save.disabled = false;
-    }
-  };
-}
 function download(data) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
     url = URL.createObjectURL(blob),
@@ -830,199 +769,26 @@ function download(data) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function renderSettings(main) {
-  heading(t('Ustawienia'), t('Dopasuj biblioteczkę do swojego pulpitu.'));
-  const navigation = el('nav', 'settings-navigation');
-  navigation.setAttribute('aria-label', t('Grupy ustawień'));
-  for (const [id, label] of SETTINGS_GROUPS) {
-    const tab = button(label, () => {
-      settingsGroup = id;
-      syncRoute(false);
-      render();
-      window.scrollTo(0, 0);
-    });
-    tab.id = 'settings-group-' + id;
-    tab.setAttribute('aria-pressed', settingsGroup === id);
-    navigation.append(tab);
-  }
-  main.append(navigation);
-  if (settingsGroup === 'appearance') {
-    const rooms = section(
-        main,
-        t('Pokój'),
-        t('Wybierz miejsce dla swoich książek. Możesz je zmieniać w dowolnym momencie.'),
-      ),
-      choices = el('div', 'room-options');
-    rooms.classList.add('room-settings');
-    for (const scene of ROOM_SCENES) {
-      const chosen = (state.settings.room ?? DEFAULT_ROOM_ID) === scene.id,
-        b = button(
-          '',
-          () => command({ type: 'updateSettings', patch: roomSelectionPatch(scene) }),
-          'room-choice',
-        );
-      b.classList.toggle('active', chosen);
-      b.setAttribute('aria-pressed', chosen);
-      b.dataset.room = scene.id;
-      const photo = el('img');
-      photo.src = roomPresentation(scene, state.settings).asset;
-      photo.alt = '';
-      photo.loading = 'lazy';
-      photo.decoding = 'async';
-      const copy = el('span', 'room-choice-copy');
-      copy.append(el('strong', '', scene.name), el('small', '', scene.description));
-      b.append(
-        photo,
-        copy,
-        el('span', 'room-choice-selected', chosen ? t('Wybrany') : t('Wybierz')),
-      );
-      choices.append(b);
-    }
-    rooms.append(choices);
-    const themes = section(main, t('Motyw panelu'), t('Jasny lub ciemny panel i elementy tapety.')),
-      options = el('div', 'theme-options');
-    for (const [theme, name] of [
-      ['light', t('Jasny')],
-      ['dark', t('Ciemny')],
-    ]) {
-      const b = button(
-        '',
-        () => command({ type: 'updateSettings', patch: { theme } }),
-        'theme-choice',
-      );
-      b.classList.toggle('active', state.settings.theme === theme);
-      b.setAttribute('aria-pressed', state.settings.theme === theme);
-      b.append(el('div', 'theme-swatch ' + theme), el('strong', '', name));
-      options.append(b);
-    }
-    themes.append(options);
-    const light = section(
-      main,
-      t('Światło w pokoju'),
-      t(
-        'Wybierz porę dnia niezależnie od panelu. Automatycznie: dzień od 07:00 do 19:00 według zegara komputera, poza tym wieczór.',
-      ),
-    );
-    const lightMode = select(LIGHTING_OPTIONS, state.settings.lighting ?? 'theme');
-    lightMode.id = 'settings-lighting';
-    lightMode.setAttribute('aria-label', t('Światło w pokoju'));
-    lightMode.onchange = () =>
-      command({ type: 'updateSettings', patch: { lighting: lightMode.value } }).catch((e) =>
-        notice(e.message, true),
-      );
-    light.append(lightMode);
-  }
-  if (settingsGroup === 'wallpaper') {
-    const shortcut = section(
-      main,
-      t('Podgląd i rozmieszczenie'),
-      t('Ustaw własny układ książek na półkach.'),
-    );
-    shortcut.append(button(t('Otwórz podgląd tapety'), () => navigate('wallpaper')));
-    renderAnnualSettings(main);
-    const layout = section(
-      main,
-      t('Układ tapety'),
-      t('Pokój wypełnia ekran. Zarezerwuj po lewej obszar bez książek dla ikon.'),
-    );
-    const slider = el('input');
-    slider.id = 'settings-icon-space';
-    slider.type = 'range';
-    slider.min = 0;
-    slider.max = 30;
-    slider.value = Math.round(state.settings.iconSpace * 100);
-    slider.setAttribute('aria-label', t('Miejsce na ikony'));
-    const caption = el('p', 'muted', slider.value + t('% szerokości pulpitu'));
-    slider.oninput = () => (caption.textContent = slider.value + t('% szerokości pulpitu'));
-    layout.append(
-      el('label', '', t('Miejsce na ikony')),
-      slider,
-      caption,
-      button(
-        t('Zapisz układ'),
-        () => command({ type: 'updateSettings', patch: { iconSpace: Number(slider.value) / 100 } }),
-        'primary',
-      ),
-    );
-    const sizing = section(
-      main,
-      t('Rozmiar książek'),
-      t('Proporcje dobrane do mebli. Regulacja jest zapamiętywana osobno dla każdego pokoju.'),
-    );
-    const size = el('input');
-    size.id = 'settings-book-scale';
-    size.type = 'range';
-    size.min = 60;
-    size.max = 140;
-    size.step = 5;
-    size.value = Math.round((state.settings.bookScales?.[state.settings.room] ?? 1) * 100);
-    size.setAttribute('aria-label', t('Rozmiar książek'));
-    const sizeCaption = el('p', 'muted', size.value + '% rozmiaru dopasowanego do pokoju');
-    size.oninput = () =>
-      (sizeCaption.textContent = size.value + '% rozmiaru dopasowanego do pokoju');
-    const saveScale = (value) =>
-      command({
-        type: 'updateSettings',
-        patch: { bookScales: { ...state.settings.bookScales, [state.settings.room]: value } },
-      });
-    sizing.append(
-      size,
-      sizeCaption,
-      button(t('Zapisz rozmiar'), () => saveScale(Number(size.value) / 100), 'primary'),
-      button(t('Przywróć 100%'), () => saveScale(1)),
-    );
-    const sorting = section(
-      main,
-      t('Kolejność książek'),
-      isMonthlyView(state.settings, getRoomScene(state.settings.room ?? DEFAULT_ROOM_ID))
-        ? t(
-            'Wszystkie książki w panelu sortujemy wspólnie. Tapeta zachowuje kolejność miesięcy i sortuje książki wewnątrz każdego miesiąca.',
-          )
-        : t('Wszystkie książki w panelu sortujemy wspólnie. Tapeta układa książki według gatunku.'),
-    );
-    const sort = select(SORT_OPTIONS, state.settings.sort);
-    sort.id = 'settings-book-sort';
-    sort.setAttribute('aria-label', t('Kolejność książek w panelu i na tapecie'));
-    sort.onchange = () =>
-      command({ type: 'updateSettings', patch: { sort: sort.value } }).catch((e) =>
-        notice(e.message, true),
-      );
-    sorting.append(sort);
-  }
-  if (settingsGroup === 'collection') {
-    const csv = section(
-      main,
-      t('Dołącz z Goodreads (CSV)'),
-      t('Dołączenie zachowa obecną kolekcję. Duplikaty zostaną pominięte.'),
-    );
-    csv.classList.add('goodreads-import');
-    const importRoot = el('div');
-    csv.append(importRoot);
-    importPanel ??= createGoodreadsImportPanel({
-      request: requestImport,
-      onImported: (next) => {
-        state = next;
-        layoutPanel?.receive(state, { local: true });
-        render();
-      },
-      onDirtyChange: (dirty) => {
-        if (!dirty) clientUpgrade.editorClosed();
-      },
-      notice,
-    });
-    importPanel.mount(importRoot, state);
-    const backup = section(
-      main,
-      t('Kopia kolekcji'),
-      t(
-        'Eksport zawiera książki, półki, ustawienia, lokalne okładki i ilustracje grzbietów. Import zastępuje obecną kolekcję po potwierdzeniu.',
-      ),
-    );
-    backup.append(
-      button(t('Eksportuj JSON'), async () => {
+  heading(t('Ustawienia'), t('Kolekcja, uruchamianie i informacje o aplikacji.'));
+
+  const backup = section(
+    main,
+    t('Kopia zapasowa'),
+    t(
+      'Eksport zawiera książki, półki, ustawienia, lokalne okładki i ilustracje grzbietów. Przywrócenie zastępuje obecną kolekcję po potwierdzeniu.',
+    ),
+  );
+  backup.append(
+    button(
+      t('Eksportuj kopię'),
+      async () => {
         download(await request('/api/export'));
         notice(t('Kopia została pobrana.'));
-      }),
-    );
+      },
+      'primary',
+    ),
+  );
+  {
     const file = el('input');
     file.type = 'file';
     file.accept = '.json,application/json';
@@ -1057,51 +823,84 @@ function renderSettings(main) {
         file.value = '';
       }
     };
-    backup.append(el('label', '', t('Importuj JSON')), file);
-    const storage = section(main, t('Obrazy na dysku'), '');
-    storage.id = 'storage-settings';
-    renderStorageSettings(storage, { request });
+    backup.append(el('label', 'file-button', t('Przywróć z kopii…')), file);
   }
-  if (settingsGroup === 'advanced') {
-    const windows = section(
-      main,
-      'Windows',
-      t(
-        'Kolekcja jest zapisywana w folderze Dokumenty\\Biblioteczka. Ikona w zasobniku otwiera panel, przeładowuje tapetę i zamyka aplikację.',
-      ),
-    );
-    renderWindowsSettings(windows);
-  }
-}
 
-function renderWallpaper(main) {
-  heading(
-    t('Podgląd tapety'),
-    t('Ułóż książki na półkach; tapeta na pulpicie zmienia się od razu.'),
+  const csv = section(
+    main,
+    t('Import z Goodreads (CSV)'),
+    t('Dołączenie zachowa obecną kolekcję. Duplikaty zostaną pominięte.'),
   );
-  layoutPanel ??= createRoomLayoutPanel({
-    state,
-    onSave: command,
+  csv.classList.add('goodreads-import');
+  const importRoot = el('div');
+  csv.append(importRoot);
+  importPanel ??= createGoodreadsImportPanel({
+    request: requestImport,
+    onImported: (next) => {
+      state = next;
+      layoutPanel?.receive(state, { local: true });
+      render();
+    },
     onDirtyChange: (dirty) => {
       if (!dirty) clientUpgrade.editorClosed();
     },
     notice,
   });
-  const panel = el('section', 'room-layout-editor');
-  main.append(panel);
-  layoutPanel.mount(panel, state);
-  const s = section(
+  importPanel.mount(importRoot, state);
+
+  const startup = section(
     main,
-    t('Tapeta na pulpicie'),
+    t('Uruchamianie'),
     t(
-      'Biblioteczka wyświetla tapetę na głównym monitorze, pod ikonami pulpitu. Jeśli jej nie widać, wybierz „Przeładuj tapetę” w menu ikony w zasobniku.',
+      'Kolekcja jest zapisywana w folderze Dokumenty\\Biblioteczka. Ikona w zasobniku otwiera panel, przeładowuje tapetę i zamyka aplikację.',
     ),
   );
-  const a = el('a', 'text-button', t('Otwórz podgląd tapety w przeglądarce ↗'));
-  a.href = location.origin + '/wallpaper';
-  a.target = '_blank';
-  a.rel = 'noopener';
-  s.append(a);
+  renderWindowsSettings(startup);
+
+  const about = section(main, t('O aplikacji'), '');
+  renderAboutSettings(about, { version: appVersion, request, notice, button });
+
+  const advanced = el('details', 'settings-section');
+  advanced.append(
+    el('summary', '', t('Zaawansowane')),
+    el(
+      'p',
+      'muted',
+      t('Porządkowanie obrazów, których kolekcja już nie używa. Przydatne przy dużych kolekcjach.'),
+    ),
+  );
+  const storage = el('div');
+  storage.id = 'storage-settings';
+  advanced.append(storage);
+  main.append(advanced);
+  renderStorageSettings(storage, { request });
+}
+
+function renderWallpaper(main) {
+  heading(t('Tapeta'), t('Wszystko, co widzisz na pulpicie. Zmiany zapisują się od razu.'));
+  renderWallpaperView(main, {
+    state,
+    command,
+    notice,
+    section,
+    select,
+    button,
+    openBooks: () => {
+      collectionQuery = '';
+      navigate('books');
+    },
+    mountArrangement: (container) => {
+      layoutPanel ??= createRoomLayoutPanel({
+        state,
+        onSave: command,
+        onDirtyChange: (dirty) => {
+          if (!dirty) clientUpgrade.editorClosed();
+        },
+        notice,
+      });
+      layoutPanel.mount(container, state);
+    },
+  });
 }
 function updateCover() {
   previewColor();
@@ -1528,7 +1327,7 @@ $('editor').addEventListener('keydown', (e) => {
 });
 $('all-books').onclick = () => navigate('books');
 $('all-shelves').onclick = () => navigate('books');
-for (const theme of ['light', 'dark'])
+for (const theme of THEMES)
   $('theme-' + theme).onclick = () =>
     command({ type: 'updateSettings', patch: { theme } }).catch((e) => notice(e.message, true));
 $('manage-shelves').onclick = () => navigate('shelves');

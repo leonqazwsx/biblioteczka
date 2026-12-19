@@ -66,7 +66,7 @@ test('failed atomic write preserves memory and previous file', async (t) => {
   await store.commit(add, 0);
   fail = true;
   await assert.rejects(() => store.commit({ type: 'updateSettings', patch: { theme: 'dark' } }, 1));
-  assert.equal(store.read().settings.theme, 'light');
+  assert.equal(store.read().settings.theme, 'system');
   assert.equal((await openStore(p)).read().revision, 1);
 });
 test('corrupt primary recovers backup; corrupt both never overwrites data', async (t) => {

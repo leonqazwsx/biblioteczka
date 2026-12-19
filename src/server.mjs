@@ -329,6 +329,21 @@ export function createAppServer({
           );
         return json(res, 200, await windows.openSettings());
       }
+      if (route === '/api/windows/report') {
+        if (
+          !input ||
+          typeof input !== 'object' ||
+          Array.isArray(input) ||
+          Object.keys(input).length
+        )
+          throw problem('INVALID', t('Nieprawidłowe żądanie raportu.'));
+        if (typeof windows?.report !== 'function')
+          throw problem(
+            'WINDOWS_UNAVAILABLE',
+            t('Raport jest dostępny w aplikacji Biblioteczka dla Windows.'),
+          );
+        return json(res, 200, await windows.report());
+      }
       return await mutate(async () => {
         if (
           ['/api/storage/quarantine', '/api/storage/restore', '/api/storage/purge'].includes(route)

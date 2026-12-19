@@ -125,3 +125,26 @@ test('opening the panel reports when no running app answered and rejects invalid
   });
   await assert.rejects(invalid.openSettings(), (e) => e.code === 'INVALID');
 });
+
+test('the problem report comes from the host and is only available with it', async () => {
+  const host = fakeHost({ report: 'Biblioteczka problem report\nVersion: 1.0.0' });
+  const windows = createWindowsIntegration({
+    hostExe: HOST,
+    port: 47831,
+    platform: 'win32',
+    execute: host.execute,
+  });
+  assert.deepEqual(await windows.report(), {
+    report: 'Biblioteczka problem report\nVersion: 1.0.0',
+  });
+  assert.deepEqual(host.calls[0].args, ['--control', 'report', '--port', '47831']);
+  const without = createWindowsIntegration({ hostExe: null, port: 47831, platform: 'win32' });
+  await assert.rejects(without.report(), (e) => e.code === 'WINDOWS_UNAVAILABLE');
+  const broken = createWindowsIntegration({
+    hostExe: HOST,
+    port: 47831,
+    platform: 'win32',
+    execute: fakeHost({ report: 42 }).execute,
+  });
+  await assert.rejects(broken.report(), (e) => e.code === 'WINDOWS_UNAVAILABLE');
+});

@@ -305,7 +305,7 @@ function imports() {
   });
   vm.runInContext(importHelper, c);
   const start = source.indexOf('importPanel ??= createGoodreadsImportPanel('),
-    end = source.indexOf(';\n    importPanel.mount', start);
+    end = source.indexOf(';\n  importPanel.mount', start);
   vm.runInContext(
     'let importPanel;' + source.slice(start, end) + ';globalThis.panel=importPanel;',
     c,

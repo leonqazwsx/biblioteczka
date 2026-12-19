@@ -1,4 +1,5 @@
 import { t } from './i18n.mjs';
+import { effectiveTheme } from './theme.mjs';
 export const LIGHTING_OPTIONS = [
   ['theme', t('Zgodnie z motywem')],
   ['day', t('Dzień')],
@@ -9,7 +10,7 @@ export function resolveLighting(settings, date = new Date()) {
   if (settings.lighting === 'day' || settings.lighting === 'evening') return settings.lighting;
   if (settings.lighting === 'auto')
     return date.getHours() >= 7 && date.getHours() < 19 ? 'day' : 'evening';
-  return settings.theme === 'dark' ? 'evening' : 'day';
+  return effectiveTheme(settings.theme) === 'dark' ? 'evening' : 'day';
 }
 export function roomPresentation(scene, settings, date = new Date()) {
   const lighting = resolveLighting(settings, date),

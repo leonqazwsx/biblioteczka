@@ -27,7 +27,7 @@ test('legacy settings retain the original room and choosing a new room retains b
   const before = structuredClone(s.books);
   s = applyCommand(s, { type: 'updateSettings', patch: { room: 'oak-library' } });
   assert.equal(s.settings.room, 'oak-library');
-  assert.equal(s.settings.theme, 'light');
+  assert.equal(s.settings.theme, 'system');
   assert.deepEqual(s.books, before);
   s = applyCommand(s, { type: 'updateSettings', patch: { theme: 'dark' } });
   assert.equal(s.settings.room, 'oak-library');
@@ -344,7 +344,7 @@ test('lighting is additive for old collections and accepts only the four modes',
   for (const lighting of ['theme', 'day', 'evening', 'auto']) {
     const saved = applyCommand(old, { type: 'updateSettings', patch: { lighting } });
     assert.equal(saved.settings.lighting, lighting);
-    assert.equal(saved.settings.theme, 'light');
+    assert.equal(saved.settings.theme, 'system');
   }
   for (const lighting of ['night', null, {}, 0])
     assert.throws(() => applyCommand(old, { type: 'updateSettings', patch: { lighting } }), {

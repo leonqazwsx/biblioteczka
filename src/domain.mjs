@@ -1,4 +1,5 @@
 import { t } from '../public/shared/i18n.mjs';
+import { THEMES } from '../public/shared/theme.mjs';
 import { localCalendarDate, normalizeReadDate } from '../public/shared/calendar-date.mjs';
 import { DEFAULT_ROOM_ID, ROOM_SCENES } from '../public/shared/room-scene.mjs';
 import { SORT_OPTIONS } from '../public/shared/book-order.mjs';
@@ -32,7 +33,7 @@ function integer(v, min = 0, max = 100000) {
 function settings(v, books, shelves) {
   if (
     !v ||
-    !['light', 'dark'].includes(v.theme) ||
+    !THEMES.includes(v.theme) ||
     !['shelves', 'status', 'months'].includes(v.grouping) ||
     !Number.isFinite(v.iconSpace) ||
     v.iconSpace < 0 ||
@@ -161,7 +162,7 @@ export function createInitialState() {
       order,
     })),
     settings: {
-      theme: 'light',
+      theme: 'system',
       room: DEFAULT_ROOM_ID,
       grouping: 'shelves',
       readingYear: new Date().getFullYear(),

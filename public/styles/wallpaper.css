@@ -329,3 +329,9 @@ body[data-scene-lighting='evening'] .wallpaper-settings {
     transition: none;
   }
 }
+
+/* Scaled-down preview inside the panel's Wallpaper tab: the gear would only open the same panel. */
+[data-preview='true'] #wallpaper-settings,
+[data-preview='true'] #book-picker-open {
+  display: none;
+}

@@ -11,7 +11,14 @@ const searchText = (value) =>
 
 export function collectionView(
   state,
-  { shelfId = null, status = '', query = '', page = 0, pageSize = 60 } = {},
+  {
+    shelfId = null,
+    status = '',
+    query = '',
+    page = 0,
+    pageSize = 60,
+    sort = state.settings.sort,
+  } = {},
 ) {
   const groups = new Map(),
     shelfNames = new Map(state.shelves.map((s) => [s.id, s.name]));
@@ -28,14 +35,14 @@ export function collectionView(
       ));
   const positions = new Map();
   let ordered;
-  if (state.settings.sort === 'manual') {
+  if (sort === 'manual') {
     ordered = [];
     for (const shelf of state.shelves.toSorted((a, b) => a.order - b.order)) {
       const siblings = sortBooks(groups.get(shelf.id) ?? [], 'manual');
       siblings.forEach((book, index) => positions.set(book.id, { index, count: siblings.length }));
       ordered.push(...siblings.filter(matches));
     }
-  } else ordered = sortBooks(state.books.filter(matches), state.settings.sort);
+  } else ordered = sortBooks(state.books.filter(matches), sort);
   const total = ordered.length,
     size = Number.isSafeInteger(pageSize) && pageSize > 0 && pageSize <= 120 ? pageSize : 60;
   const pages = Math.max(1, Math.ceil(total / size)),

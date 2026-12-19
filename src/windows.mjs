@@ -4,7 +4,7 @@ import { problem } from './domain.mjs';
 import { t } from '../public/shared/i18n.mjs';
 
 const executeDefault = promisify(execFile);
-const ACTIONS = new Set(['status', 'enable', 'disable', 'open-settings']);
+const ACTIONS = new Set(['status', 'enable', 'disable', 'open-settings', 'report']);
 
 /**
  * Windows features (start with Windows, opening the panel window) belong to the .NET host
@@ -29,7 +29,9 @@ export function createWindowsIntegration({
         'WINDOWS_UNAVAILABLE',
         action === 'open-settings'
           ? t('Panel otwiera się z aplikacji Biblioteczka.')
-          : t('Autostart jest dostępny w aplikacji Biblioteczka dla Windows.'),
+          : action === 'report'
+            ? t('Raport jest dostępny w aplikacji Biblioteczka dla Windows.')
+            : t('Autostart jest dostępny w aplikacji Biblioteczka dla Windows.'),
       );
     }
     let result;
@@ -61,6 +63,13 @@ export function createWindowsIntegration({
       if (typeof enabled !== 'boolean')
         throw problem('INVALID', t('Wybierz włączenie lub wyłączenie autostartu.'));
       return control(enabled ? 'enable' : 'disable');
+    },
+    /** Technical problem report (versions, screens, recent log lines; no book data). */
+    report: async () => {
+      const result = await control('report');
+      if (typeof result.report !== 'string')
+        throw problem('WINDOWS_UNAVAILABLE', t('Nieprawidłowa odpowiedź aplikacji.'));
+      return { report: result.report };
     },
     openSettings: async () => {
       if (!Number.isSafeInteger(port) || port < 1 || port > 65535)
