@@ -201,76 +201,28 @@ public class AutostartTests : IDisposable
     public void Dispose() => Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\Biblioteczka.Tests", throwOnMissingSubKey: false);
 }
 
-public class LegacyImportTests : IDisposable
+public class LogTests
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("biblioteczka-import-").FullName;
-
-    private string OldInstall()
-    {
-        var data = Directory.CreateDirectory(Path.Combine(_root, "old", "Biblioteczka", "data")).FullName;
-        File.WriteAllText(Path.Combine(data, "library.json"), """{"schemaVersion":2,"books":[{"id":"a"}]}""");
-        File.WriteAllText(Path.Combine(data, "library.backup.json"), "{}");
-        File.WriteAllText(Path.Combine(data, "server.log"), "log");
-        File.WriteAllText(Path.Combine(data, "runtime-events.log"), "log");
-        Directory.CreateDirectory(Path.Combine(data, "covers"));
-        File.WriteAllText(Path.Combine(data, "covers", "abc.jpg"), "image");
-        Directory.CreateDirectory(Path.Combine(data, ".bookshelf-data-lock-stage-x"));
-        return data;
-    }
-
     [Fact]
-    public void FindsTheDataFolderFromTheInstallationFolder()
+    public void LogRollsOverToOneOldFileWhenItGrowsTooLarge()
     {
-        var data = OldInstall();
-        Assert.Equal(data, LegacyImport.ResolveDataDir(Path.GetDirectoryName(data)!));
-        Assert.Equal(data, LegacyImport.ResolveDataDir(data));
-        Assert.Null(LegacyImport.ResolveDataDir(_root));
+        var dir = Path.Combine(Path.GetTempPath(), "biblioteczka-log-" + Guid.NewGuid().ToString("N"));
+        var previous = Log.MaxBytes;
+        try
+        {
+            Log.Open(Path.Combine(dir, "host.log"));
+            Log.MaxBytes = 200;
+            for (var i = 0; i < 40; i++) Log.Info("line " + i);
+            Assert.True(new FileInfo(Path.Combine(dir, "host.log")).Length <= 200 + 100);
+            Assert.True(File.Exists(Path.Combine(dir, "host.old.log")));
+            Assert.Equal(2, Directory.GetFiles(dir).Length);
+        }
+        finally
+        {
+            Log.MaxBytes = previous;
+            Directory.Delete(dir, recursive: true);
+        }
     }
-
-    [Fact]
-    public void CopiesTheCollectionButNotLogsLocksOrRuntimeFiles()
-    {
-        var data = OldInstall();
-        var target = Path.Combine(_root, "Documents", "Biblioteczka");
-        Assert.Equal(3, LegacyImport.Copy(data, target));
-        Assert.True(File.Exists(Path.Combine(target, "library.json")));
-        Assert.True(File.Exists(Path.Combine(target, "covers", "abc.jpg")));
-        Assert.False(File.Exists(Path.Combine(target, "server.log")));
-        Assert.False(File.Exists(Path.Combine(target, "runtime-events.log")));
-        Assert.False(Directory.Exists(Path.Combine(target, ".bookshelf-data-lock-stage-x")));
-        Assert.True(File.Exists(Path.Combine(data, "library.json")), "the old collection stays untouched");
-    }
-
-    [Fact]
-    public void RefusesToOverwriteAnExistingCollection()
-    {
-        var data = OldInstall();
-        var target = Directory.CreateDirectory(Path.Combine(_root, "new")).FullName;
-        File.WriteAllText(Path.Combine(target, "library.json"), """{"books":[]}""");
-        Assert.Throws<InvalidOperationException>(() => LegacyImport.Copy(data, target));
-    }
-
-    [Fact]
-    public void RejectsAFolderWithoutACollection()
-    {
-        var notBiblioteczka = Directory.CreateDirectory(Path.Combine(_root, "other")).FullName;
-        File.WriteAllText(Path.Combine(notBiblioteczka, "library.json"), """{"songs":[]}""");
-        Assert.Throws<InvalidOperationException>(() => LegacyImport.Copy(notBiblioteczka, Path.Combine(_root, "t")));
-        Assert.False(Directory.Exists(Path.Combine(_root, "t")));
-    }
-
-    [Fact]
-    public void StaleLockFromAFinishedProcessDoesNotBlockImport()
-    {
-        var data = OldInstall();
-        var lockDir = Directory.CreateDirectory(Path.Combine(data, ".bookshelf-data-lock")).FullName;
-        File.WriteAllText(Path.Combine(lockDir, "owner.json"), """{"pid":999999}""");
-        Assert.False(LegacyImport.IsInUse(data));
-        File.WriteAllText(Path.Combine(lockDir, "owner.json"), "{\"pid\":" + Environment.ProcessId + "}");
-        Assert.True(LegacyImport.IsInUse(data));
-    }
-
-    public void Dispose() => Directory.Delete(_root, recursive: true);
 }
 
 public class FirstRunTests

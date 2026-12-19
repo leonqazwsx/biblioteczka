@@ -19,11 +19,7 @@ import { formatReadDate, localCalendarDate } from '../shared/calendar-date.mjs';
 import { validateBookForm } from './forms.mjs';
 import { createBookCard } from './book-card.mjs';
 import { readCoverFile, localPalette } from './covers.mjs';
-import {
-  renderAiSettings,
-  renderSpineControls,
-  cancelSpineImageImport,
-} from './spine-controls.mjs';
+import { renderSpineControls, cancelSpineImageImport } from './spine-controls.mjs';
 import { createImageUrlControl } from './image-url.mjs';
 import { createSpineFrameEditor } from './spine-frame-editor.mjs';
 import { ROOM_SCENES, DEFAULT_ROOM_ID, getRoomScene } from '../shared/room-scene.mjs';
@@ -68,9 +64,9 @@ let state,
   currentSpineStyle = null,
   bookSubjects = [],
   shelfTouched = false;
-let aiStatus = { available: false, enabled: false, connection: 'unconfigured', jobs: [] },
-  aiRequest = 0,
-  editorSnapshot = null,
+// Spine illustrations are local only (the AI service was removed); the controls get a fixed status.
+const aiStatus = { available: false, enabled: false, connection: 'unconfigured', jobs: [] };
+let editorSnapshot = null,
   editorSession = null;
 const bookSnapshot = (b) =>
   b
@@ -176,18 +172,6 @@ async function refresh() {
   }
 }
 
-async function refreshAi() {
-  const current = ++aiRequest;
-  const next = await request('/api/ai/status');
-  if (current !== aiRequest) return;
-  aiStatus = next;
-  const root = $('ai-settings');
-  if (root) paintAiSettings(root);
-  if (!$('editor').hidden) updateSpineControls();
-}
-function paintAiSettings(root) {
-  renderAiSettings(root, { status: aiStatus });
-}
 async function requestImport(route, options) {
   if (!route.endsWith('/confirm')) return request(route, options);
   const mutation = revisionFeed.start(),
@@ -1079,9 +1063,6 @@ function renderSettings(main) {
     renderStorageSettings(storage, { request });
   }
   if (settingsGroup === 'advanced') {
-    const ai = section(main, t('Ilustracje AI'), '');
-    ai.id = 'ai-settings';
-    paintAiSettings(ai);
     const windows = section(
       main,
       'Windows',
@@ -1484,7 +1465,6 @@ function updateSpineControls() {
         body: { bookId: id, expectedRevision: state.revision, ...image },
       });
       await refresh();
-      await refreshAi();
     },
   });
 }
@@ -1912,7 +1892,6 @@ try {
   receiveSessionMetadata(info);
   await refresh();
   restoreRoute();
-  await refreshAi();
   if (info.recovery !== 'none' && info.recovery !== undefined)
     notice(
       info.recovery === 'backup'
@@ -1930,7 +1909,7 @@ try {
           true,
         );
     },
-    () => refreshAi().catch((e) => notice(e.message, true)),
+    () => {},
     () => clientUpgrade.available(),
     receiveSessionMetadata,
   );

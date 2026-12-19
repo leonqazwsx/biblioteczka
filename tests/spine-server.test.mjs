@@ -90,8 +90,7 @@ test('retired generation enforces session and creates no work', async (t) => {
     410,
   );
   const noKey = await app(t);
-  const status = await (await fetch(noKey.origin + '/api/ai/status')).json();
-  assert.equal(status.available, false);
+  assert.equal((await fetch(noKey.origin + '/api/ai/status')).status, 404);
   assert.equal(
     (
       await noKey.post('/api/commands', {

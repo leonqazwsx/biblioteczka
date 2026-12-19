@@ -17,6 +17,8 @@ internal sealed class HostContext : ApplicationContext
     private readonly Icon _icon = LoadIcon();
     private readonly ToolStripMenuItem _autostartItem;
     private readonly System.Windows.Forms.Timer _watchdog = new() { Interval = 1000 };
+    private readonly System.Windows.Forms.Timer _displaySettled = new() { Interval = 1500 };
+    private readonly RestartBudget _pageCrashBudget = new(5, TimeSpan.FromMinutes(10));
     private readonly int _ownProcessId = Environment.ProcessId;
     private readonly SynchronizationContext _ui = SynchronizationContext.Current
         ?? throw new InvalidOperationException("UI synchronization context required.");
@@ -24,7 +26,6 @@ internal sealed class HostContext : ApplicationContext
     private WallpaperWindow? _wallpaper;
     private PanelWindow? _panel;
     private DesktopLayer.Target? _target;
-    private IntPtr _lastForeground;
     private int _ticks;
     private bool _rebuilding, _exiting, _ready, _livelyWarned;
 
@@ -67,6 +68,14 @@ internal sealed class HostContext : ApplicationContext
         };
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) OpenPanel(); };
         _watchdog.Tick += (_, _) => Watch();
+        // Resolution, scaling or monitor changes: rebuild once things settle (Windows sends several events).
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        _displaySettled.Tick += (_, _) =>
+        {
+            _displaySettled.Stop();
+            Log.Info("Display settings changed; rebuilding the wallpaper.");
+            _ = RebuildWallpaperAsync();
+        };
         _ = StartAsync();
     }
 
@@ -80,7 +89,6 @@ internal sealed class HostContext : ApplicationContext
     {
         try
         {
-            if (!_options.SmokeTest && !LegacyImport.HasCollection(_options.DataDir)) OfferLegacyImport();
             WarnAboutSyncConflicts();
             await _server.StartAsync();
             _environment = await CoreWebView2Environment.CreateAsync(null, _options.WebViewDataDir,
@@ -99,67 +107,6 @@ internal sealed class HostContext : ApplicationContext
                 : L.T("Nie udało się uruchomić Biblioteczki:") + "\n" + error.Message;
             MessageBox.Show(message, "Biblioteczka", MessageBoxButtons.OK, MessageBoxIcon.Error);
             await ExitAsync();
-        }
-    }
-
-    private void OfferLegacyImport()
-    {
-        var found = LegacyImport.Candidates(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)).FirstOrDefault();
-        while (true)
-        {
-            var useFound = found is null ? null : new TaskDialogButton(L.T("Skopiuj z: {path}", ("path", found)));
-            var choose = new TaskDialogButton(L.T("Wskaż folder starej wersji…"));
-            var empty = new TaskDialogButton(L.T("Zacznij od pustej kolekcji"));
-            var page = new TaskDialogPage
-            {
-                Caption = "Biblioteczka",
-                Heading = L.T("Masz kolekcję ze starszej wersji Biblioteczki?"),
-                Text = L.T("Nowa wersja trzyma kolekcję w folderze {folder}. Możesz skopiować do niego książki, okładki i ustawienia ze starej wersji. Stara kopia zostanie bez zmian.",
-                    ("folder", _options.DataDir)),
-                Icon = TaskDialogIcon.Information,
-            };
-            if (useFound is not null) page.Buttons.Add(useFound);
-            page.Buttons.Add(choose);
-            page.Buttons.Add(empty);
-            var answer = TaskDialog.ShowDialog(page);
-            if (answer == empty) return;
-
-            var source = found;
-            if (answer == choose)
-            {
-                using var dialog = new FolderBrowserDialog { Description = L.T("Wybierz folder starej Biblioteczki (z podfolderem data) albo sam folder data.") };
-                if (dialog.ShowDialog() != DialogResult.OK) continue;
-                source = LegacyImport.ResolveDataDir(dialog.SelectedPath);
-                if (source is null)
-                {
-                    MessageBox.Show(L.T("W tym folderze nie ma kolekcji Biblioteczki (library.json)."), "Biblioteczka",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    continue;
-                }
-            }
-
-            if (LegacyImport.IsInUse(source!))
-            {
-                MessageBox.Show(L.T("Stara wersja Biblioteczki wciąż działa. Zamknij ją (ikona w zasobniku → Zamknij) i spróbuj ponownie."),
-                    "Biblioteczka", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                continue;
-            }
-
-            try
-            {
-                var files = LegacyImport.Copy(source!, _options.DataDir);
-                Log.Info("Imported legacy collection (" + files + " files).");
-                return;
-            }
-            catch (Exception error)
-            {
-                Log.Error("Legacy import failed", error);
-                MessageBox.Show(L.T("Nie udało się skopiować kolekcji:") + " " + error.Message, "Biblioteczka",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
         }
     }
 
@@ -199,6 +146,7 @@ internal sealed class HostContext : ApplicationContext
             for (var attempt = 0; attempt < 20 && DesktopLayer.Find() is null; attempt++) await Task.Delay(500);
             var bounds = Screen.PrimaryScreen?.Bounds ?? throw new InvalidOperationException("Brak monitora.");
             var wallpaper = new WallpaperWindow(_options.Origin + "/wallpaper", _environment, bounds);
+            wallpaper.PageCrashed += OnWallpaperPageCrashed;
             wallpaper.Show();
             _target = DesktopLayer.Attach(wallpaper.Handle, bounds);
             _wallpaper = wallpaper;
@@ -212,6 +160,21 @@ internal sealed class HostContext : ApplicationContext
         {
             _rebuilding = false;
         }
+    }
+
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e) => _ui.Post(_ =>
+    {
+        if (_exiting) return;
+        _displaySettled.Stop();
+        _displaySettled.Start();
+    }, null);
+
+    /// <summary>The page's browser process died (out of memory, GPU reset…): show a fresh wallpaper.</summary>
+    private void OnWallpaperPageCrashed(string reason)
+    {
+        Log.Error("Wallpaper page process failed: " + reason);
+        if (_pageCrashBudget.TryReserve(DateTime.UtcNow)) _ = RebuildWallpaperAsync();
+        else Log.Error("Too many wallpaper page crashes; not rebuilding again for now.");
     }
 
     private bool IsAttached() =>
@@ -228,6 +191,13 @@ internal sealed class HostContext : ApplicationContext
             _ = RebuildWallpaperAsync();
             return;
         }
+        // Resolution, primary monitor or docking changed without a display event reaching us.
+        if (Screen.PrimaryScreen is { } primary && primary.Bounds != _wallpaper!.ScreenBounds)
+        {
+            Log.Info($"Primary screen is now {primary.Bounds}; rebuilding.");
+            _ = RebuildWallpaperAsync();
+            return;
+        }
 
         var wallpaper = _wallpaper!;
         var foreground = Native.GetForegroundWindow();
@@ -238,12 +208,6 @@ internal sealed class HostContext : ApplicationContext
         var monitor = Native.MonitorBounds(foreground);
         var covered = pid != _ownProcessId && Native.IsWindowVisible(foreground) &&
             FullscreenRule.CoversWallpaper(windowClass, rect.ToRectangle(), monitor, wallpaper.ScreenBounds);
-        if (foreground != _lastForeground)
-        {
-            // Diagnostics only: window class and geometry, never titles.
-            _lastForeground = foreground;
-            Log.Info($"Foreground {windowClass} rect {rect.ToRectangle()} monitor {monitor} covers={covered}");
-        }
         if (covered) _ = wallpaper.PauseAsync();
         else wallpaper.Resume();
     }
@@ -344,6 +308,8 @@ internal sealed class HostContext : ApplicationContext
         if (_exiting) return;
         _exiting = true;
         _watchdog.Stop();
+        _displaySettled.Stop();
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         if (_panel is { IsDisposed: false }) _panel.Dispose();
         _tray.Visible = false;
         _wallpaper?.Dispose();

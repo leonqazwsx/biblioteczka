@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderSpineControls, renderAiSettings } from '../public/manager/spine-controls.mjs';
+import { renderSpineControls } from '../public/manager/spine-controls.mjs';
 import { importDom } from './helpers/import-dom.mjs';
 const book = { id: 'book-a', coverId: 'cover-a', spineGeneration: 2, spine: null };
 const status = { available: true, enabled: true, connection: 'online', jobs: [] };
@@ -111,8 +111,6 @@ test('manual image remains described independently of queued work; settings cont
     onUpload() {},
   });
   assert.match(root.textContent, /Własna ilustracja/);
-  renderAiSettings(root, { status });
-  assert.equal(root.querySelectorAll('button,input').length, 0);
   assert.doesNotMatch(root.textContent, /klucz|OpenAI|USD|płatne|Włącz AI/i);
 });
 test('a cover-backed binding is identified honestly while AI is disconnected', (t) => {
@@ -124,8 +122,6 @@ test('a cover-backed binding is identified honestly while AI is disconnected', (
   });
   assert.match(root.querySelector('p').textContent, /okładki/i);
   assert.doesNotMatch(root.querySelector('p').textContent, /Ilustracja zapisana|w przygotowaniu/i);
-  renderAiSettings(root, { status: { available: false, connection: 'unconfigured', jobs: [] } });
-  assert.match(root.textContent, /okładek/i);
 });
 
 test('quota and authorization messages refresh in place without exposing provider details', (t) => {

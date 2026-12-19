@@ -30,6 +30,9 @@ internal sealed class WallpaperWindow : Form
 
     public bool IsPaused => _paused;
 
+    /// <summary>Raised on the UI thread when the page's browser process fails.</summary>
+    public event Action<string>? PageCrashed;
+
     /// <summary>True once the page loaded and can receive input.</summary>
     public bool IsReady { get; private set; }
 
@@ -60,6 +63,11 @@ internal sealed class WallpaperWindow : Form
         settings.IsPinchZoomEnabled = false;
         settings.IsSwipeNavigationEnabled = false;
         _web.CoreWebView2.NewWindowRequested += (_, e) => e.Handled = true;
+        _web.CoreWebView2.ProcessFailed += (_, e) =>
+        {
+            IsReady = false;
+            PageCrashed?.Invoke(e.ProcessFailedKind + " " + e.Reason);
+        };
         _web.CoreWebView2.NavigationCompleted += (_, e) =>
         {
             Log.Info("Wallpaper navigation " + (e.IsSuccess ? "succeeded" : "failed: " + e.WebErrorStatus));

@@ -313,7 +313,7 @@ test('AI-only updates can rebase an open editor but changes to book text preserv
       'let editorSnapshot=bookSnapshot(state.books[0]);' +
       source.slice(
         source.indexOf('async function refresh()'),
-        source.indexOf('\nasync function refreshAi'),
+        source.indexOf('\nasync function requestImport('),
       ),
     context,
   );
@@ -499,7 +499,7 @@ test('panel accepts recovered lower revision only after a confirmed session chan
   vm.runInContext(
     source.slice(
       source.indexOf('async function refresh()'),
-      source.indexOf('\nasync function refreshAi'),
+      source.indexOf('\nasync function requestImport('),
     ),
     context,
   );
@@ -533,7 +533,7 @@ test('same-session equal revision refresh does not rebuild the visible collectio
   vm.runInContext(
     source.slice(
       source.indexOf('async function refresh()'),
-      source.indexOf('\nasync function refreshAi'),
+      source.indexOf('\nasync function requestImport('),
     ),
     context,
   );

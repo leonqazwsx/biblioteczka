@@ -34,6 +34,11 @@ internal sealed class PanelWindow : Form
             var core = _web.CoreWebView2;
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
+            core.ProcessFailed += (_, e) =>
+            {
+                Log.Error("Panel page process failed: " + e.ProcessFailedKind + " " + e.Reason);
+                if (!IsDisposed && e.ProcessFailedKind != CoreWebView2ProcessFailedKind.BrowserProcessExited) core.Reload();
+            };
             core.DocumentTitleChanged += (_, _) =>
                 Text = string.IsNullOrWhiteSpace(core.DocumentTitle) ? "Biblioteczka" : core.DocumentTitle;
             // Links to other sites (catalog pages, documentation) open in the user's browser.

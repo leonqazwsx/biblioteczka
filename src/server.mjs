@@ -188,13 +188,6 @@ export function createAppServer({
             return null;
           });
         }
-        if (route === '/api/ai/status')
-          return json(res, 200, {
-            available: false,
-            enabled: false,
-            connection: 'unconfigured',
-            jobs: [],
-          });
         if (route === '/api/storage') {
           if (!storage) throw problem('STORAGE_UNAVAILABLE', t('Raport miejsca jest niedostępny.'));
           return json(res, 200, await storage.report());

@@ -27,7 +27,7 @@ const command = source.slice(
 );
 const refresh = source.slice(
   source.indexOf('async function refresh()'),
-  source.indexOf('\nasync function refreshAi'),
+  source.indexOf('\nasync function requestImport('),
 );
 const importHelper = source.includes('async function requestImport(')
   ? source.slice(

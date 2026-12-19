@@ -7,20 +7,6 @@ const waitingMessages = new Set([
   t('Automatyczne ilustracje są obecnie niedostępne.'),
 ]);
 
-export function renderAiSettings(root) {
-  root.replaceChildren(
-    el('h2', '', t('Ilustracje grzbietów')),
-    el('p', '', t('Grzbiety korzystają z grafiki zapisanych okładek.')),
-    el(
-      'p',
-      'muted',
-      t(
-        'Zapisane ilustracje działają również bez internetu. W danych książki możesz dodać obraz z pliku lub linku i dopasować kadr.',
-      ),
-    ),
-  );
-}
-
 export function renderSpineControls(root, params) {
   const { book, status } = params,
     key = book?.id ?? null;
