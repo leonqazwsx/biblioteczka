@@ -86,3 +86,44 @@ test('nonstandard desktop fills exposed room edges and updates their lighting wi
       .every((img) => img.src.endsWith('-night.png')),
   );
 });
+test('a taller desktop never repeats the furniture of a room, only its plain ceiling or wall', (t) => {
+  const root = setup(t),
+    s = state(),
+    callbacks = { onBook() {}, onTooltip() {}, onLeave() {} };
+  for (const room of ['annual-burgundy', 'annual-teak', 'annual-cabin'])
+    for (const [width, height, iconSpace] of [
+      [1920, 1200, 0.2],
+      [1600, 1200, 0.3],
+    ]) {
+      Object.assign(s.settings, { room, iconSpace });
+      s.revision = (s.revision ?? 0) + 1;
+      renderScene(root, { state: s, page: 0, width, height, ...callbacks });
+      const top = parseFloat(root.style.top),
+        strips = nodes(root, 'room-extension').filter((n) => parseFloat(n.style.top) < 0);
+      assert.ok(top > 0, room + ' stands on the bottom edge');
+      assert.ok(strips.length > 0);
+      let covered = false,
+        edge = top;
+      for (const strip of strips.toReversed()) {
+        assert.ok(Math.abs(parseFloat(strip.style.top) + top) < 0.01);
+        assert.ok(Math.abs(parseFloat(strip.style.height) - top) < 0.01);
+        const image = strip.children[0].style,
+          start = parseFloat(image.top),
+          whole = parseFloat(strip.style.width) >= width - 0.01 || room === 'annual-teak',
+          lower = whole ? edge : top;
+        assert.ok(
+          (lower - Math.max(0, start)) / parseFloat(image.height) <= 0.035,
+          room + ' shows more than its plain ceiling or wall',
+        );
+        if (whole) edge = start;
+        covered ||= whole && start <= 0;
+      }
+      assert.ok(covered, room + ' leaves a gap at the top');
+      const below = nodes(root, 'room-extension').filter(
+        (n) =>
+          parseFloat(n.style.top) + parseFloat(n.style.height) >
+          parseFloat(root.style.height) + 0.01,
+      );
+      assert.equal(below.length, 0, room + ' repeats its floor');
+    }
+});

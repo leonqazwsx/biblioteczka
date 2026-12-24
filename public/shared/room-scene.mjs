@@ -209,11 +209,13 @@ export function fitScene(scene, { width, height, iconSpace }) {
       ((height - 24) / bottom) * scene.aspectRatio,
       (width * (1 - iconSpace)) / (1 - first),
     );
+    const annualHeight = annualWidth / scene.aspectRatio;
     return {
       x: width - annualWidth,
-      y: 0,
+      // Furniture cannot be repeated below the photo, so such a room grows at the top.
+      y: scene.grow === 'floor' ? 0 : Math.max(0, height - annualHeight),
       width: annualWidth,
-      height: annualWidth / scene.aspectRatio,
+      height: annualHeight,
     };
   }
   // Keep the shelf wall visible: crop the left edge or floor, never add bars.

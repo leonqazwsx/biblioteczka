@@ -1,6 +1,7 @@
 import { calibrateShelfContacts } from './shelf-contact.mjs';
 import { t } from './i18n.mjs';
-// Measurements belong to the empty production photographs (1672 × 941).
+// Measurements belong to the empty production photographs (1672 × 941). The burgundy, teak and
+// cabin files are larger, but their shelves are measured in the same 1672 × 941 space.
 // Slots are in reading order: left to right, then the next lower level.
 const rect = (x, y, width, height) => ({
   x: x / 1672,
@@ -22,11 +23,23 @@ const shelf = (
   books: rect(left, bottom - height, right - left, height),
   front: rect(frontLeft, bottom - 2, frontRight - frontLeft, lip),
 });
-function scene(id, conceptNumber, name, description, bookHeight, slots, wallColors) {
+// Grow is what fills a screen taller than the photo: its empty floor, the plain wall above the
+// shelves, or the ceiling, whose lines run towards the vanishing point of the photo.
+function scene(
+  id,
+  conceptNumber,
+  name,
+  description,
+  bookHeight,
+  slots,
+  wallColors,
+  grow = 'floor',
+  vanishing = null,
+) {
   return calibrateShelfContacts({
     id,
     conceptNumber,
-    name: conceptNumber + ' · ' + name,
+    name: conceptNumber === null ? name : conceptNumber + ' · ' + name,
     description,
     annual: true,
     lighting: 'theme',
@@ -34,6 +47,8 @@ function scene(id, conceptNumber, name, description, bookHeight, slots, wallColo
     bookHeight,
     slots,
     wallColors,
+    grow,
+    vanishing: vanishing && { x: vanishing[0] / 1672, y: vanishing[1] / 941 },
     assets: { light: '/assets/room/' + id + '-day.png', dark: '/assets/room/' + id + '-night.png' },
   });
 }
@@ -141,5 +156,72 @@ export const ANNUAL_SCENES = [
       ),
     ),
     { light: '#b7a48a', dark: '#825e3c' },
+  ),
+  scene(
+    'annual-burgundy',
+    null,
+    t('Bordowa biblioteka'),
+    t('Klasyczna zabudowa, mosiężne lampy i skórzany fotel'),
+    108,
+    [305, 471, 635].flatMap((bottom, row) =>
+      [
+        [398, 672],
+        [700, 974],
+        [1002, 1277],
+        [1304, 1579],
+      ].map(([left, right], col) =>
+        shelf(
+          'burgundy-' + (row * 4 + col + 1),
+          left,
+          // The armchair covers the end of the last shelf.
+          row === 2 && col === 3 ? 1480 : right,
+          bottom,
+          146,
+          left - 1,
+          right + 1,
+        ),
+      ),
+    ),
+    { light: '#220d0b', dark: '#210b09' },
+    'ceiling',
+    [844, 460],
+  ),
+  scene(
+    'annual-teak',
+    null,
+    t('Tekowy regał'),
+    t('Duński tek z lat 60. i musztardowy fotel'),
+    118,
+    [273, 466, 656].flatMap((bottom, row) =>
+      [
+        [433, 692],
+        [706, 966],
+        [987, 1246],
+        [1259, 1519],
+      ].map(([left, right], col) =>
+        shelf('teak-' + (row * 4 + col + 1), left, right, bottom, 174, left - 1, right + 1),
+      ),
+    ),
+    { light: '#beb6ab', dark: '#8d8379' },
+    'wall',
+  ),
+  scene(
+    'annual-cabin',
+    null,
+    t('Zimowa chata'),
+    t('Stara sosna i śnieżny las za oknem'),
+    96,
+    [212, 358, 504, 650].flatMap((bottom, row) =>
+      [
+        [377, 669],
+        [690, 982],
+        [1002, 1295],
+      ].map(([left, right], col) =>
+        shelf('cabin-' + (row * 3 + col + 1), left, right, bottom, 131, left - 1, right + 1),
+      ),
+    ),
+    { light: '#b7b4b0', dark: '#6e6d71' },
+    'ceiling',
+    [860, 431],
   ),
 ];

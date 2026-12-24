@@ -35,7 +35,32 @@ function extendRoomEdges(root, { scene, fit, width, height, asset }) {
       left: '0',
       top: '0',
     });
-  const remaining = height - fit.height;
+  if (fit.y > 0.5) {
+    // The top 2% of these photos is a plain ceiling or wall, continued upwards.
+    const strip = { height: fit.y / 0.02 + 'px', left: '0', top: '0' };
+    if (fit.x > 0.5)
+      fragment(-fit.x, -fit.y, fit.x, fit.y, { ...strip, width: fit.x / 0.18 + 'px' });
+    if (scene.grow === 'wall')
+      fragment(0, -fit.y, fit.width, fit.y, { ...strip, width: fit.width + 'px' });
+    else {
+      // Enlarging the photo around its vanishing point keeps every line of the ceiling straight.
+      // Each copy adds the next strip; the smaller ones lie on top.
+      const { x, y } = scene.vanishing,
+        scales = [];
+      for (let scale = 1.07; ; scale *= 1.07) {
+        scales.unshift(scale);
+        if (y * (scale - 1) * fit.height >= fit.y) break;
+      }
+      for (const scale of scales)
+        fragment(-fit.x, -fit.y, width, fit.y, {
+          width: fit.width * scale + 'px',
+          height: fit.height * scale + 'px',
+          left: fit.x - x * (scale - 1) * fit.width + 'px',
+          top: fit.y - y * (scale - 1) * fit.height + 'px',
+        });
+    }
+  }
+  const remaining = height - fit.y - fit.height;
   if (remaining > 0.5) {
     const imageHeight = remaining / 0.1;
     fragment(-fit.x, fit.height, width, remaining, {

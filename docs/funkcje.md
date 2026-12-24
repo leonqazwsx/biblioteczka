@@ -20,13 +20,13 @@ Po wybraniu książki program próbuje pobrać okładkę wskazanego wydania. „
 
 Pobieranie ponawia chwilowy błąd najwyżej raz, respektuje limity źródeł i korzysta z pamięci pobranych obrazów. Brak rekordu wydania nie wyklucza sprawdzenia samej grafiki po ISBN. Awaria jednego źródła nie usuwa pozostałych propozycji. Samo szukanie okładek nie blokuje zapisu książki; zapis lub zamknięcie formularza kończy oczekujące wyszukiwanie. Grafika innego wydania wymaga świadomego wyboru. Wyszukiwanie i podglądy nie uruchamiają AI.
 
-Wszystkie dziesięć pokoi ma osobno zmierzoną linię oparcia książek i przednią krawędź półki. Maski nie odcinają dołu grzbietów ani cienia przy podstawie; ustawienie zachowuje proporcje po zmianie rozmiaru i podczas wysuwania książki.
+Wszystkie trzynaście pokoi ma osobno zmierzoną linię oparcia książek i przednią krawędź półki. Maski nie odcinają dołu grzbietów ani cienia przy podstawie; ustawienie zachowuje proporcje po zmianie rozmiaru i podczas wysuwania książki.
 
-Nowe pokoje zachowują numery z galerii: **1 · Nisze w tynku**, **4 · Regał jako przegroda**, **5 · Zawieszone linie**, **6 · Niska biblioteka z widokiem**. Wybierz je w zakładce **Tapeta → Pokój**. Każdy ma dwanaście półek oraz wariant dzienny i wieczorny. Tła są puste; wyświetlane książki pochodzą z kolekcji.
+Pokoje z numerami z galerii: **1 · Nisze w tynku**, **4 · Regał jako przegroda**, **5 · Zawieszone linie**, **6 · Niska biblioteka z widokiem**. Bez numerów: **Bordowa biblioteka**, **Tekowy regał** i **Zimowa chata**. Wybierz je w zakładce **Tapeta → Pokój**. Każdy ma dwanaście półek oraz wariant dzienny i wieczorny. Tła są puste; wyświetlane książki pochodzą z kolekcji.
 
 Zmiana pokoju zachowuje wybrany widok książek. **Tapeta → Jak ułożyć książki** pozwala włączyć miesiące wybranego roku albo gatunki; starsze pokoje pokazują gatunki i zachowują roczny wybór na powrót do pokoju z dwunastoma półkami. Miesiące zajmują stałe półki wierszami od lewej do prawej, bez tabliczek na zdjęciu. Decyduje zapisana data przeczytania; książki bez daty pozostają w kolekcji i są widoczne w panelu oraz układzie gatunków. Aplikacja nie dopisuje dat. Pełny miesiąc korzysta z kolejnych stron tej samej półki, bez zmniejszania książek. Ręczne rozmieszczenie jest dostępne w widoku gatunków i pozostaje zapamiętane po przełączeniu na miesiące.
 
-Nowe pokoje zachowują wszystkie dwanaście pól także na szerszym ekranie. Poza proporcjami fotografii aplikacja przedłuża jej spokojny lewy brzeg lub podłogę; najlepiej zachowany oryginalny kadr ma proporcje 16:9.
+Nowe pokoje zachowują wszystkie dwanaście pól także na szerszym ekranie. Poza proporcjami fotografii aplikacja przedłuża jej spokojny lewy brzeg lub podłogę, a w pokojach z meblami na podłodze (bordowy, tekowy, chata) sufit lub ścianę nad regałem; najlepiej zachowany oryginalny kadr ma proporcje 16:9.
 
 Grzbiety pokazują grafikę bez tytułów dodawanych przez aplikację. Pełny tytuł, autor i zapisana data przeczytania są dostępne po najechaniu, przy fokusie klawiatury i w szczegółach książki. Zapisana okładka od razu tworzy lokalną kompozycję na całej wysokości grzbietu, również w podglądzie nowej książki. Obraz zachowuje proporcje i jest przycinany centralnie; napisy będące częścią samej okładki pozostają na grafice. Gotowa ilustracja AI lub własny obraz ma pierwszeństwo i zachowuje swój kadr. Uszkodzony obraz grzbietu ustępuje grafice okładki; bez dostępnego obrazu pozostaje kolorowa oprawa. Ten podgląd korzysta z lokalnych plików i nie uruchamia generowania AI.
 
@@ -44,7 +44,7 @@ Grzbiety mają gładkie powierzchnie, płytko zaokrąglone krawędzie i wąski r
 
 Galeria i opcjonalna Lista mają wyszukiwanie we własnej kolekcji (tytuł, autor, ISBN), globalne sortowanie widoku Wszystkie oraz strony po 60 książek. Kliknięcie okładki otwiera lekki podgląd z datą przeczytania; Edytuj otwiera pełny formularz ze stale dostępnym zapisem. Przełącznik Jasny / Ciemny zapamiętuje wybór. Wybierz książki pozwala zmienić gatunek lub datę wielu książek jednym zapisem. Rzadsze akcje są w menu Więcej.
 
-Interaktywna tapeta na Windows: dziesięć realistycznych pomieszczeń oraz lokalny panel kolekcji. Książka delikatnie wysuwa się po najechaniu lub fokusie klawiatury. Kliknięcie otwiera jej kartę. Duża kolekcja ma kolejne strony.
+Interaktywna tapeta na Windows: trzynaście realistycznych pomieszczeń oraz lokalny panel kolekcji. Książka delikatnie wysuwa się po najechaniu lub fokusie klawiatury. Kliknięcie otwiera jej kartę. Duża kolekcja ma kolejne strony.
 
 Tapeta → Pokój: Orzechowy pokój, Jasny dąb, Zielona biblioteka, Czytelnia przy oknie, Orzechowa biblioteka i Granatowy gabinet. Każdy ma dopasowane pozycje książek, z miejscem pozostawionym dla lamp i roślin. Zmiana pomieszczenia zachowuje kolekcję. Wszystkie sześć wnętrz ma warianty Dzień i Wieczór.
 
