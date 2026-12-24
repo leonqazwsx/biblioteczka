@@ -1,6 +1,6 @@
 import { ROOM_LIGHT } from './room-light-data.mjs';
-// Camera of each room photograph, measured from the corners of its cavities in the original
-// 1672 x 941 pixels: the vanishing point and how much an object shrinks towards it over the
+// Camera of each room photograph, measured from the corners of its cavities in the common
+// 1672 x 941 space: the vanishing point and how much an object shrinks towards it over the
 // depth of a book. Shade is the direction in which books darken the wall behind them
 // (day, evening); a room without a back wall has nothing to darken. Jamb is the frame
 // drawn at each end of a shelf front, in pixels: nothing inside the cavity shows past it. Spill
@@ -24,6 +24,9 @@ const CAMERAS = {
   'annual-divider': camera(919, 440, 0.035, null),
   'annual-lines': camera(965, 505, 0.022, [0.7, 0.5], [0.4, 0.6], { spill: 0.03 }),
   'annual-panorama': camera(893, 380, 0.026, [0.4, 0.5], [0.2, 0.6]),
+  'annual-burgundy': camera(844, 460, 0.034, [-0.7, 0.35], [-0.4, 0.6]),
+  'annual-teak': camera(829, 433, 0.032, [-0.7, 0.4], [-0.6, 0.2]),
+  'annual-cabin': camera(860, 431, 0.046, [-0.7, 0.35], [-0.6, 0.3]),
 };
 export function roomCamera(id) {
   const value = CAMERAS[id];

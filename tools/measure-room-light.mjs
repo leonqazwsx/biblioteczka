@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { ROOM_SCENES } from '../public/shared/room-scene.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Scenes are measured in this space, whatever the size of the photograph.
+const SCENE_HEIGHT = 941;
 const COLUMNS = [1 / 6, 1 / 2, 5 / 6];
 const ROWS = [0.88, 0.5, 0.12];
 const DAY_WHITE = {
@@ -24,7 +26,14 @@ const DAY_WHITE = {
   'annual-divider': [218, 210, 196],
   'annual-lines': [210, 200, 188],
   'annual-panorama': [212, 194, 170],
+  'annual-burgundy': [186, 174, 160],
+  'annual-teak': [198, 186, 168],
+  'annual-cabin': [190, 180, 170],
 };
+// Strongly coloured furniture reflects hardly any light of the other colours, so the tint read
+// from it differs from shelf to shelf by chance. This is the share of that tint to believe; the
+// brightness is always kept.
+const LOCAL_TINT = { 'annual-burgundy': 0.15, 'annual-teak': 0.5 };
 // An open divider has no back wall; the walnut post left of each bay carries its light instead.
 const OPEN_BACK = { 'annual-divider': { left: -24, right: -10 } };
 
@@ -98,14 +107,21 @@ function measure(scene, image) {
     const left = slot.books.x * image.width,
       width = slot.books.width * image.width,
       foot = slot.contactY * image.height,
-      tall = Math.min(scene.bookHeight, slot.books.height * image.height),
+      scale = image.height / SCENE_HEIGHT,
+      tall = Math.min(scene.bookHeight * scale, slot.books.height * image.height),
       open = OPEN_BACK[scene.id];
     return ROWS.flatMap((row) =>
       COLUMNS.map((column) => {
         const y = foot - tall * row,
           x = left + width * column;
         return open
-          ? region(image, left + open.left, y - tall * 0.12, left + open.right, y + tall * 0.12)
+          ? region(
+              image,
+              left + open.left * scale,
+              y - tall * 0.12,
+              left + open.right * scale,
+              y + tall * 0.12,
+            )
           : region(image, x - width / 7, y - tall * 0.12, x + width / 7, y + tall * 0.12);
       }),
     );
@@ -119,18 +135,28 @@ for (const scene of ROOM_SCENES) {
     measure(scene, image),
   );
   const reference = mean(day.map(mean)),
-    white = DAY_WHITE[scene.id].map(toLinear);
-  const encode = (cells) => {
+    dusk = mean(evening.map(mean)),
+    white = DAY_WHITE[scene.id].map(toLinear),
+    tint = LOCAL_TINT[scene.id] ?? 1,
+    total = (color) => color[0] + color[1] + color[2];
+  // How much brighter than the surroundings, with only the believable share of the tint.
+  const ratio = (color, around, c, power) => {
+    const neutral = (total(color) / total(around)) ** power;
+    return neutral + ((color[c] / around[c]) ** power - neutral) * tint;
+  };
+  const encode = (cells, room) => {
     const average = mean(cells);
     return cells
       .map((cell) => {
         // Spines stand at the front of the shelf: they see less of the cavity's own shade than
         // its back wall, and less of the colour bounced around by the furniture.
-        const light = white.map((w, c) => {
-          const overall = (average[c] / reference[c]) ** 0.85,
-            local = (cell[c] / average[c]) ** 0.7;
-          return w * overall * local;
-        });
+        const light = white.map(
+          (w, c) =>
+            w *
+            (room[c] / reference[c]) ** 0.85 *
+            ratio(average, room, c, 0.85) *
+            ratio(cell, average, c, 0.7),
+        );
         // Never brighter than a lit page: compress what a lamp right above the shelf would burn.
         const peak = Math.max(...light),
           knee = 0.55,
@@ -144,7 +170,7 @@ for (const scene of ROOM_SCENES) {
       .join('');
   };
   result[scene.id] = Object.fromEntries(
-    scene.slots.map((slot, i) => [slot.id, [encode(day[i]), encode(evening[i])]]),
+    scene.slots.map((slot, i) => [slot.id, [encode(day[i], reference), encode(evening[i], dusk)]]),
   );
 }
 const lines = Object.entries(result).map(

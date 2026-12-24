@@ -60,8 +60,11 @@ test('selected rooms use their own shelf measurements and packaged images', asyn
     validateScene(room);
     for (const asset of new Set(Object.values(room.assets))) {
       const image = await fs.readFile(new URL('../public' + asset, import.meta.url));
-      assert.equal(image.readUInt32BE(16), 1672);
-      assert.equal(image.readUInt32BE(20), 941);
+      const width = image.readUInt32BE(16),
+        height = image.readUInt32BE(20);
+      assert.ok(width >= 1672 && height >= 941, asset + ' is smaller than the measured photo');
+      // Shelves are measured in 1672 × 941; a larger file may differ by less than one such pixel.
+      assert.ok(Math.abs((height / width) * 1672 - 941) < 1, asset + ' has other proportions');
     }
   }
 });

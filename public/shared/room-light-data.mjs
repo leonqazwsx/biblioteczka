@@ -394,4 +394,154 @@ export const ROOM_LIGHT = {
       'd5aa76d8ae78c49964dbb07adbb179c69a64dbb37edcb37ec59c66',
     ],
   },
+  'annual-burgundy': {
+    'burgundy-1': [
+      '6e635b6f655c5b554e71675e756b62645d556d635a6f655c5f5851',
+      '816c6289746876665ca18578b69787a08778987e72a186788c766a',
+    ],
+    'burgundy-2': [
+      '96897d978b807770679d90849f938780786e96897d9a8f83797268',
+      'a38a7db39b8b827166c2a493cfb19fa99183b6998abfa2929a8476',
+    ],
+    'burgundy-3': [
+      'c7b9aaccc0b17d756ccec1b1d3c7b7827a70cabdaed2c6b77d756b',
+      'ceb4a3d2b8a88c786ddbbeacdec2b09f887ad7bbaadbc1af978174',
+    ],
+    'burgundy-4': [
+      'd4cabbbab0a3726b63e0d8c8d1c8b97a726ae3dccdcfc8ba7b726a',
+      'dac3b1c4ad9e827066e3cbbadcc2b19f877be4cebdd9c1b1967f74',
+    ],
+    'burgundy-5': [
+      '7d7067766b625d574f85776f81746b615a5286786f81746b5a544c',
+      '7b675e726157564a43816c637f6a615d5148816c637f6a61554a42',
+    ],
+    'burgundy-6': [
+      'a7988ca19388726a61b4a396ac9e91776f65bbaa9db0a195726a61',
+      'a58c7f9d877b6d5f56b4998ca9928473645aba9d90ae95886c5e55',
+    ],
+    'burgundy-7': [
+      'd8cabcdbcfc0756d64ddcfc0dfd2c37a7168decfc0dfd2c3756d64',
+      'd8beaedac2b2706159ddc3b3dec5b575665cddc2b2dfc5b5716259',
+    ],
+    'burgundy-8': [
+      'e5decfd5cdbf746c64e5decfd8cfc17b736ae5decfcfc7b8797168',
+      'e4d1c1d5c1b26f6159e4d1c0d8c4b47a6a61e4d1c0cfbaab77675f',
+    ],
+    'burgundy-9': [
+      '8779707f72695c564f94847a87797060595193837a84766d555049',
+      '836d647d6960574b4492796f836e655b4e46927a6f826d6450453e',
+    ],
+    'burgundy-10': [
+      'b0a093a7998d6b645bc4b1a4afa0946d655cc5b3a6ad9d91625b54',
+      'b19689a68e82695c52c2a497ad9487685a51c4a799ad93865e524a',
+    ],
+    'burgundy-11': [
+      'd8c9bad8cbbd6e665edecdbfddcebf70675fdfcdbfdbccbe6d655d',
+      'd7bdadd7beaf6b5c54ddc1b1dcc2b16a5c53dec1b2dbc0b06a5b53',
+    ],
+    'burgundy-12': [
+      'e1d8c9dbd3c4b6ada0ded2c4d5cabba99f93ddd1c3d2c6b89a8f84',
+      'e0cbbbdbc7b7b6a395dec6b6d4bdaea99488ddc4b5d1baab998579',
+    ],
+  },
+  'annual-teak': {
+    'teak-1': [
+      'a592729d8c757e7262af9c7ba7967c857866b09d7ba6957b817463',
+      '78644973614a5b4e42826d507c69506253448570517b68505b4e42',
+    ],
+    'teak-2': [
+      'c0ae94b6a793887d6cc7b69bbbae99867b6bcbbba1bbae9a8a7d6d',
+      '927c608976606255489a8468907d656155489d886b8f7e66645749',
+    ],
+    'teak-3': [
+      'd8cbb6d0c8bb8c8070ded2bdd5cfc2918472dfd4bfd6cfc18f8270',
+      'b59f83a3948266584bc5b195ac9e8c6b5d4ec9b499af9f8c6a5b4d',
+    ],
+    'teak-4': [
+      'e2e0d8dedfdc908378e5e3dbe0e2e1988a7ce5e4dce0e2e096897b',
+      'd2c7b9c1bbb3685b50d9cfc0ccc6bf6e5e54dbd0c2ccc6be6d5e52',
+    ],
+    'teak-5': [
+      'ae9b7ca6957c766a5cb8a583a6957d7d705eb8a483a5937a736658',
+      '816d527d6a5054483c8873557b68505b4d3e8871557a664f514536',
+    ],
+    'teak-6': [
+      'cfbea5c1b29d817464d5c4a9c5b7a0817464d3c1a7c1b19b73685a',
+      'a48d709380695d5142ad95759581695d5045a78f70917c6550453a',
+    ],
+    'teak-7': [
+      'dfd5c1d6cfc2867b6be1d6c2d7cec0897d6be1d4bdd6ccbc7d7062',
+      'c9b499b1a18e645549cdb79cb09f8b67584aceb698af9c865a4b3f',
+    ],
+    'teak-8': [
+      'e5e2d8e0e0de928074e5e1d6e0e0dc8f8172e4dfd2dedbd583766a',
+      'dbcfbdcbc4b96b5a4edccebccbc3b7695a4fdacab6c0b5a85e5045',
+    ],
+    'teak-9': [
+      'ae9b79a18e7575685bb9a382a28e756d6156a9947593826b595047',
+      '826b4d76624b54483c8b735477644c4d41357d674e6756463d3229',
+    ],
+    'teak-10': [
+      'cbb99db5a491796b5ccdb99cb19f8a726459beaa8ca7957e5a5346',
+      '9f866788755e55493ca28767856f5950443a8e75597966513f362a',
+    ],
+    'teak-11': [
+      'd3c3acc9bca876695ad9c7adc7b8a5706255d5c5aec3b6a35d5448',
+      'ab92769e8a735a4b3db69c7c9b856e524537ac9578947f6742352a',
+    ],
+    'teak-12': [
+      'd6c8b5c3b7a9746759d6c4adbdad996d5f52d8cbb5baab9861554a',
+      'b39d84958470554638b1987b907b63504336b59e838b7762473a2d',
+    ],
+  },
+  'annual-cabin': {
+    'cabin-1': [
+      '9d8a6e9d8a6e816e54a6977daea08a94816b9b8e73aea38e90836d',
+      '5b50445f54444a3f35665b4e7061515b4e445c5448716554584e44',
+    ],
+    'cabin-2': [
+      'c5b597bcb19986765bc7b69ec6bcac9f8f75c2b6a1beb6a79c8f77',
+      '88745982725d51473d8a78608b7b6865594e83746082746565574b',
+    ],
+    'cabin-3': [
+      'c2b199a18e747c6d59cbbdabb8a898948269c5baadb3a595988a71',
+      '7e6b5a62564a483c368a7767786759594c428376667163595a5046',
+    ],
+    'cabin-4': [
+      'aea088b5a9948f7e67b3a794b4a6929e8d75a99d87b3a79295856d',
+      '6c6153786c59554b41736959766959615649685f537469595b5249',
+    ],
+    'cabin-5': [
+      'd4cabecbc5be8c7d64d5cec4d4d2d6a4967fcdc7c0cdc7c09f927f',
+      '9e8f7d97887a584d45a19386a59a946c5e5593887a93867c675c52',
+    ],
+    'cabin-6': [
+      'dcd7d5c2b8b18f7e66dadce2cac6c7a1907bd8d9dfc3bdbfa1947e',
+      'a99c9584776c574c42b8b2b38e807b655950aba6a7837776635950',
+    ],
+    'cabin-7': [
+      'b3aa9bb6ab9d958674bdb2a4bdb4a7998c77aca193a99f90877a66',
+      '786e607c6e605f574e827365847768655d546e645c6f665d56504a',
+    ],
+    'cabin-8': [
+      'd8d3cfd3d0ce95856fdad4d0d6d3d39b8972d6d0cdcac5bc8e8169',
+      'ada195a39a90635750b1a49aa99f976a5c50a59a9093867c5f554c',
+    ],
+    'cabin-9': [
+      'dddce3cfcace9a8a71dddee4d0cbcf9d8c77dbd9e0c6bfbc90826e',
+      'beb8b9928783605449c8c3c794898561564dafaaab857a75564b48',
+    ],
+    'cabin-10': [
+      'a79a88ac9f87968671b9ac98b0a1898c7b61a79a889d8d797f715b',
+      '6f63557a69566457497e705c7a6a565b4f41685f5864594f4e433c',
+    ],
+    'cabin-11': [
+      'd7cec8cbbfb7928168dbd1c7d2cac4968368d2cac8c9c5c6857664',
+      'b8a494a79380735e48c0a992b19f8b7a62489c8d828f867f524841',
+    ],
+    'cabin-12': [
+      'd8d6debbb1ae8f7d68dfdadcc2b6af8b7b68d3d1dab0a69d7f7064',
+      'aea7a681746f5c4d42b6aba785766b574b419e96957166614b4240',
+    ],
+  },
 };

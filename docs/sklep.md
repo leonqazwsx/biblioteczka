@@ -28,7 +28,7 @@ Kolekcję prowadzisz w wygodnym panelu:
 
 • Dodawanie książek: wyszukaj tytuł, autora lub ISBN w Open Library i Bibliotece Narodowej albo wpisz książkę ręcznie. Okładka i kolory grzbietu dobierają się automatycznie.
 • Gatunki i półki: książki układają się na półkach według gatunków, a jeśli wolisz – według miesięcy wybranego roku, w którym je przeczytałeś.
-• Dziesięć pokoi do wyboru, każdy w wersji dziennej i wieczornej. Światło może zmieniać się samo o 7:00 i 19:00.
+• Trzynaście pokoi do wyboru, każdy w wersji dziennej i wieczornej. Światło może zmieniać się samo o 7:00 i 19:00.
 • Własne rozmieszczenie: przypisz gatunki i pojedyncze książki do wybranych półek.
 • Podgląd na żywo: każdą zmianę w zakładce Tapeta widzisz od razu.
 • Import z Goodreads (CSV) i kopia zapasowa całej kolekcji w jednym pliku.
@@ -47,7 +47,7 @@ Wymagania: Windows 11. Tapeta jest wyświetlana na głównym monitorze.
 2. Interaktywne grzbiety: najedź, żeby wysunąć książkę, kliknij, żeby zobaczyć okładkę
 3. Wyszukiwanie w Open Library i Bibliotece Narodowej, okładki i kolory grzbietów dobierane automatycznie
 4. Układ według gatunków albo według miesięcy przeczytania
-5. Dziesięć pokoi w wersji dziennej i wieczornej, z automatyczną zmianą światła
+5. Trzynaście pokoi w wersji dziennej i wieczornej, z automatyczną zmianą światła
 6. Import z Goodreads (CSV) i kopia zapasowa kolekcji
 7. Motyw jasny, ciemny lub zgodny z Windows; język polski i angielski
 8. Wstrzymywanie tapety przy grach i filmach na pełnym ekranie
@@ -86,7 +86,7 @@ You keep the collection in a friendly panel:
 
 • Adding books: search Open Library and the National Library of Poland by title, author or ISBN, or enter a book by hand. The cover and spine colours are picked automatically.
 • Genres and shelves: books are arranged on the shelves by genre or, if you prefer, by the month of the chosen year in which you read them.
-• Ten rooms to choose from, each with a day and an evening version. The light can change on its own at 7:00 and 19:00.
+• Thirteen rooms to choose from, each with a day and an evening version. The light can change on its own at 7:00 and 19:00.
 • Custom arrangement: assign genres and single books to the shelves you choose.
 • Live preview: every change in the Wallpaper tab shows up immediately.
 • Goodreads import (CSV) and a backup of the whole collection in one file.
@@ -105,7 +105,7 @@ Requirements: Windows 11. The wallpaper is shown on the main monitor.
 2. Interactive spines: hover to slide a book out, click to see its cover
 3. Search Open Library and the National Library of Poland; covers and spine colours picked automatically
 4. Arrange books by genre or by the month you read them
-5. Ten rooms with day and evening light, switching automatically
+5. Thirteen rooms with day and evening light, switching automatically
 6. Goodreads import (CSV) and collection backup
 7. Light, dark or Windows-matching theme; English and Polish
 8. Pauses under full-screen games and videos
