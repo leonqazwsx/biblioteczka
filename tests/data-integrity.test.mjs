@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { run } from '../src/main.mjs';
+import { acquireDataLock } from '../src/data-lock.mjs';
 
 async function root(t) {
   const p = await fs.mkdtemp(path.join(os.tmpdir(), 'bookshelf-ownership-'));
@@ -216,10 +217,132 @@ test('concurrent recovery contenders accept only one writer', async (t) => {
   const accepted = results.filter((x) => x.status === 'fulfilled');
   t.after(() => Promise.all(accepted.map((x) => x.value.close())));
   assert.equal(accepted.length, 1);
-  assert.ok(
-    results.filter((x) => x.status === 'rejected').every((x) => x.reason.code === 'DATA_IN_USE'),
+  assert.deepEqual(
+    results.filter((x) => x.status === 'rejected').map((x) => x.reason.code),
+    ['DATA_IN_USE', 'DATA_IN_USE'],
   );
   await accepted[0].value.close();
+});
+
+// Windows answers EPERM both when a rival is removing the same lock and when the
+// user really lacks permission, so only a denial that persists may be reported.
+async function staleLock(t) {
+  const dataDir = await root(t),
+    child = spawn(process.execPath, ['-e', ''], { stdio: 'ignore', windowsHide: true });
+  await once(child, 'exit');
+  const record = owner(child.pid);
+  await fixtureOwner(dataDir, record);
+  const lock = path.join(await fs.realpath(dataDir), '.bookshelf-data-lock');
+  return { dataDir, lock, file: path.join(lock, 'owner-' + record.token + '.json') };
+}
+function denyLockOperation(t, operation, target, { times = Infinity, before } = {}) {
+  const original = fs[operation];
+  let denied = 0;
+  t.mock.method(fs, operation, async (...args) => {
+    if (args[0] !== target || denied >= times) return original(...args);
+    denied++;
+    await before?.();
+    throw Object.assign(new Error('denied ' + operation), { code: 'EPERM' });
+  });
+}
+for (const operation of ['lstat', 'unlink', 'rmdir']) {
+  const target = (stale) => (operation === 'unlink' ? stale.file : stale.lock);
+
+  test(`a contender denied ${operation} by a faster rival reports DATA_IN_USE`, async (t) => {
+    const stale = await staleLock(t),
+      rival = owner(process.pid);
+    denyLockOperation(t, operation, target(stale), {
+      times: 1,
+      before: async () => {
+        await fs.rm(stale.lock, { recursive: true, force: true });
+        await fixtureOwner(stale.dataDir, rival);
+      },
+    });
+    await assert.rejects(
+      () => acquireDataLock(stale.dataDir),
+      (e) => e.code === 'DATA_IN_USE',
+    );
+    assert.deepEqual(await fs.readdir(stale.dataDir), ['.bookshelf-data-lock']);
+    assert.deepEqual(await fs.readdir(stale.lock), ['owner-' + rival.token + '.json']);
+  });
+
+  test(`a passing ${operation} denial does not block recovery of a dead owner`, async (t) => {
+    const stale = await staleLock(t);
+    denyLockOperation(t, operation, target(stale), { times: 2 });
+    const lock = await acquireDataLock(stale.dataDir);
+    assert.deepEqual(await fs.readdir(stale.lock), ['owner-' + lock.owner.token + '.json']);
+    await lock.release();
+    assert.deepEqual(await fs.readdir(stale.dataDir), []);
+  });
+
+  test(`a lasting ${operation} denial surfaces as a permission error`, async (t) => {
+    const stale = await staleLock(t);
+    denyLockOperation(t, operation, target(stale));
+    await assert.rejects(
+      () => acquireDataLock(stale.dataDir),
+      (e) => e.code === 'EPERM',
+    );
+    assert.deepEqual(await fs.readdir(stale.dataDir), ['.bookshelf-data-lock']);
+  });
+}
+
+// A process that dies between removing its owner file and the directory leaves this behind.
+async function emptyLock(t) {
+  const dataDir = await root(t),
+    lock = path.join(await fs.realpath(dataDir), '.bookshelf-data-lock');
+  await fs.mkdir(lock);
+  return { dataDir, lock };
+}
+
+test('an empty lock left by an interrupted process is recovered', async (t) => {
+  const { dataDir, lock } = await emptyLock(t);
+  const acquired = await acquireDataLock(dataDir);
+  assert.deepEqual(await fs.readdir(lock), ['owner-' + acquired.owner.token + '.json']);
+  await acquired.release();
+  assert.deepEqual(await fs.readdir(dataDir), []);
+});
+
+test('concurrent contenders for an empty lock accept only one writer', async (t) => {
+  const { dataDir } = await emptyLock(t);
+  const results = await Promise.allSettled([1, 2, 3].map(() => acquireDataLock(dataDir)));
+  const accepted = results.filter((x) => x.status === 'fulfilled');
+  assert.equal(accepted.length, 1);
+  assert.deepEqual(
+    results.filter((x) => x.status === 'rejected').map((x) => x.reason.code),
+    ['DATA_IN_USE', 'DATA_IN_USE'],
+  );
+  await accepted[0].value.release();
+});
+
+test('a rival that publishes before an empty lock is removed keeps its ownership', async (t) => {
+  const { dataDir, lock } = await emptyLock(t),
+    rival = owner(process.pid);
+  denyLockOperation(t, 'rmdir', lock, { times: 1, before: () => fixtureOwner(dataDir, rival) });
+  await assert.rejects(
+    () => acquireDataLock(dataDir),
+    (e) => e.code === 'DATA_IN_USE',
+  );
+  assert.deepEqual(await fs.readdir(lock), ['owner-' + rival.token + '.json']);
+});
+
+test('a lasting denial to remove an empty lock surfaces as a permission error', async (t) => {
+  const { dataDir, lock } = await emptyLock(t);
+  denyLockOperation(t, 'rmdir', lock);
+  await assert.rejects(
+    () => acquireDataLock(dataDir),
+    (e) => e.code === 'EPERM',
+  );
+  assert.deepEqual(await fs.readdir(dataDir), ['.bookshelf-data-lock']);
+});
+
+test('release completes when a contender removes the emptied lock first', async (t) => {
+  const { dataDir, lock } = await emptyLock(t),
+    rival = owner(process.pid);
+  await fs.rmdir(lock);
+  const acquired = await acquireDataLock(dataDir);
+  denyLockOperation(t, 'rmdir', lock, { times: 1, before: () => fixtureOwner(dataDir, rival) });
+  await acquired.release();
+  assert.deepEqual(await fs.readdir(lock), ['owner-' + rival.token + '.json']);
 });
 
 test('a recovered lower revision advertises a new session and backup recovery in bootstrap and events', async (t) => {
