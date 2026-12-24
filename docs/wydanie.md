@@ -47,8 +47,8 @@ Windows instaluje niepodpisane paczki tylko w trybie dewelopera. To ustawienie s
 
 Te kroki wykonujesz sam – wymagają Twojego konta i akceptacji regulaminów Microsoftu.
 
-1. **Konto dewelopera.** Zarejestruj się jako osoba prywatna w [Partner Center](https://partner.microsoft.com/dashboard/registration) (aktualne warunki i ewentualną opłatę sprawdź na stronie rejestracji). Weryfikacja tożsamości może potrwać kilka dni.
-2. **Rezerwacja nazwy.** Apps and games → New product → MSIX or PWA app → nazwa **Biblioteczka – Bookshelf Wallpaper**. Jeśli zajęta: „Biblioteczka – Reading Shelf Wallpaper”.
+1. **Konto dewelopera.** Zacznij na [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com): **Get started for free** → **Individual developer**. Rejestracja osoby prywatnej jest bezpłatna tylko tą drogą; wejście przez Partner Center prowadzi do starej ścieżki z opłatą. Potrzebne są prywatne konto Microsoft (nie służbowe ani szkolne), dokument tożsamości i selfie. Konta prywatnego nie można później zmienić na firmowe. Aktualne zasady: [dokumentacja Microsoftu](https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/open-a-developer-account).
+2. **Rezerwacja nazwy.** Apps and games → New product → MSIX or PWA app → nazwa **Biblioteczka – Bookshelf Wallpaper**. Jeśli zajęta: „Biblioteczka – Reading Shelf Wallpaper”. Rezerwacja wygasa po trzech miesiącach bez publikacji.
 3. **Tożsamość paczki.** Product management → Product identity: skopiuj `Package/Identity/Name`, `Package/Identity/Publisher` i `Package/Properties/PublisherDisplayName` do parametrów `build-msix.ps1` i zbuduj paczkę ponownie.
 4. **Zgłoszenie (submission):**
    - Pricing and availability: bezpłatna, wszystkie rynki.
