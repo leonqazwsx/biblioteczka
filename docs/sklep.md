@@ -1,6 +1,6 @@
 # Microsoft Store – teksty wpisu
 
-Teksty do Partner Center (Store listings), osobno dla języka polskiego i angielskiego. Limity w nawiasach podaje Partner Center. Zrzuty ekranu: `docs/store-screenshots/` (1920×1080, kolekcja pokazowa z klasyki w domenie publicznej, z okładkami wydań sprzed 1940 r. – `tools/demo-collection.mjs`).
+Teksty do Partner Center (Store listings), osobno dla języka polskiego i angielskiego. Limity w nawiasach podaje Partner Center. Zrzuty ekranu: `docs/store-screenshots/` (1920×1080, kolekcja pokazowa z klasyki w domenie publicznej, z okładkami wydań do 1940 r. – `tools/demo-collection.mjs`; zrzuty robi `tools/store-screenshots.mjs`).
 
 Adresy wspólne dla obu języków:
 

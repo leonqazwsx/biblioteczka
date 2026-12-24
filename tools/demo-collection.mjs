@@ -1,4 +1,4 @@
-// Builds the demo collection used for Store screenshots: 40 public-domain classics with covers of old
+// Builds the demo collection used for Store screenshots: 64 public-domain classics with covers of old
 // editions (published up to 1940), so neither the texts nor the cover art belong to anyone today.
 //
 //   node src/main.mjs --port 47835 --data-dir output/demo-collection   (empty data directory)
@@ -9,9 +9,10 @@ import { makeSpine } from '../public/shared/spines.mjs';
 
 const ORIGIN = process.argv[2] ?? 'http://127.0.0.1:47835';
 const AGENT = { 'User-Agent': 'Biblioteczka demo-collection builder' };
-// [title, author, shelf (existing id or new name), read date, Open Library cover id chosen by hand]
+// [title, author, shelf (existing id or new name), read date, Open Library cover id chosen by hand
+// or null for no cover, when Open Library has only modern editions]
 const BOOKS = [
-  ['Lalka', 'Bolesław Prus', 'Polska klasyka', '2026-01-08', 3922028],
+  ['Lalka', 'Bolesław Prus', 'Polska klasyka', '2026-01-08', null],
   ['Faraon', 'Bolesław Prus', 'Polska klasyka', '2026-01-27'],
   ['Quo vadis', 'Henryk Sienkiewicz', 'Polska klasyka', '2026-02-14'],
   ['Ogniem i mieczem', 'Henryk Sienkiewicz', 'Polska klasyka', '2026-03-03'],
@@ -21,8 +22,8 @@ const BOOKS = [
   ['Chłopi', 'Władysław Reymont', 'Polska klasyka', '2026-05-16', 6387418],
   ['Ziemia obiecana', 'Władysław Reymont', 'Polska klasyka', '2026-06-02'],
   ['Potop', 'Henryk Sienkiewicz', 'Polska klasyka', '2026-06-21', 6883101],
-  ['Nad Niemnem', 'Eliza Orzeszkowa', 'Polska klasyka', '2026-07-09'],
-  ['Sklepy cynamonowe', 'Bruno Schulz', 'Polska klasyka', '2026-07-30'],
+  ['Nad Niemnem', 'Eliza Orzeszkowa', 'Polska klasyka', '2026-07-09', null],
+  ['Sklepy cynamonowe', 'Bruno Schulz', 'Polska klasyka', '2026-07-30', null],
   ['Pride and Prejudice', 'Jane Austen', 'Powieść', '2026-01-15', 14534643],
   ['Emma', 'Jane Austen', 'Powieść', '2026-02-05'],
   ['Jane Eyre', 'Charlotte Brontë', 'Powieść', '2026-02-24', 11887006],
@@ -51,6 +52,30 @@ const BOOKS = [
   ['The Hound of the Baskervilles', 'Arthur Conan Doyle', 'crime', '2026-12-05'],
   ['The Moonstone', 'Wilkie Collins', 'crime', '2026-12-12'],
   ['The Murders in the Rue Morgue', 'Edgar Allan Poe', 'crime', '2026-12-16'],
+  ['Sense and Sensibility', 'Jane Austen', 'Powieść', '2026-01-22'],
+  ['David Copperfield', 'Charles Dickens', 'Powieść', '2026-02-18', null],
+  ['Middlemarch', 'George Eliot', 'Powieść', '2026-04-19'],
+  ['Vanity Fair', 'William Makepeace Thackeray', 'Powieść', '2026-05-22'],
+  ['Little Women', 'Louisa May Alcott', 'Powieść', '2026-07-04'],
+  ['The Scarlet Letter', 'Nathaniel Hawthorne', 'Powieść', '2026-08-11'],
+  ['A Tale of Two Cities', 'Charles Dickens', 'Powieść', '2026-11-18', null],
+  ['The Three Musketeers', 'Alexandre Dumas', 'Przygoda', '2026-01-31'],
+  ['Robinson Crusoe', 'Daniel Defoe', 'Przygoda', '2026-03-10'],
+  ['The Jungle Book', 'Rudyard Kipling', 'Przygoda', '2026-05-09'],
+  ['The Call of the Wild', 'Jack London', 'Przygoda', '2026-06-08'],
+  ["Gulliver's Travels", 'Jonathan Swift', 'Przygoda', '2026-07-24'],
+  ["King Solomon's Mines", 'H. Rider Haggard', 'Przygoda', '2026-09-19'],
+  ['The Last of the Mohicans', 'James Fenimore Cooper', 'Przygoda', '2026-06-27'],
+  ['The War of the Worlds', 'H. G. Wells', 'fantasy', '2026-02-10'],
+  ['The Invisible Man', 'H. G. Wells', 'fantasy', '2026-03-23'],
+  ['Peter Pan', 'J. M. Barrie', 'fantasy', '2026-04-15'],
+  ['The Wonderful Wizard of Oz', 'L. Frank Baum', 'fantasy', '2026-06-16'],
+  ['A Christmas Carol', 'Charles Dickens', 'fantasy', '2026-12-20'],
+  ['The Sign of the Four', 'Arthur Conan Doyle', 'crime', '2026-03-14'],
+  ['The Memoirs of Sherlock Holmes', 'Arthur Conan Doyle', 'crime', '2026-05-12'],
+  ['The Woman in White', 'Wilkie Collins', 'crime', '2026-08-20'],
+  ['The Innocence of Father Brown', 'G. K. Chesterton', 'crime', '2026-09-25'],
+  ['A Study in Scarlet', 'Arthur Conan Doyle', 'crime', '2026-10-20'],
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -115,7 +140,7 @@ async function oldEdition(title, author) {
 for (const [title, author, shelf, readDate, fixedCover] of BOOKS) {
   const current = await state();
   if (current.books.some((b) => b.title === title)) continue;
-  const found = await oldEdition(title, author);
+  const found = fixedCover === null ? null : await oldEdition(title, author);
   const cover = fixedCover ?? found?.cover ?? null;
   const coverId = cover ? (await post('/api/covers', { catalogCoverId: cover })).coverId : null;
   const existing = current.shelves.find((s) => s.id === shelf || s.name === shelf);
