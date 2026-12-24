@@ -1,6 +1,7 @@
 const fallback = ['#2e4b54', '#784b42', '#707951', '#31596b', '#96754c', '#736377', '#8c775f'];
+const formats = [0.84, 0.9, 0.94, 0.97, 1, 1.03];
 const materials = ['paper', 'paper', 'hardcover', 'cloth', 'hardcover', 'cloth'];
-function seed(s) {
+export function seed(s) {
   let n = 2166136261;
   for (const c of s) {
     n ^= c.codePointAt(0);
@@ -40,6 +41,9 @@ export function makeSpine(book, colorOverride = null) {
         )
         .join('');
   const spineStyle = book.spineStyle ?? n % 6;
+  // Books by one author usually share a format; unknown lengths still differ from each other.
+  const format = formats[seed(book.authors.join('|')) % formats.length],
+    pages = book.pageCount ?? 170 + (n % 11) * 26;
   return {
     palette: [color, ...(book.palette?.slice(1) ?? [])],
     foreground: ink(color),
@@ -47,7 +51,11 @@ export function makeSpine(book, colorOverride = null) {
     accentForeground: ink(accent),
     spineStyle,
     material: materials[spineStyle],
-    width: Math.min(96, Math.max(46, Math.round(42 + (book.pageCount ?? 240) / 13))),
+    // Proportions of a real volume, slightly thickened so that a title still fits: 240 pages
+    // are about 15% of the height, a thousand about 27%. The unit is a 260 px high preview.
+    width: Math.min(70, Math.max(33, Math.round(26 + pages / 19))),
+    // Height relative to the room's usual book, from a pocket edition to a large hardcover.
+    format: format + ((n >>> 8) % 5) * 0.004,
     titleSize: book.title.length > 70 ? 13 : book.title.length > 35 ? 15 : 18,
   };
 }

@@ -1,8 +1,9 @@
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const endY = -14,
   endX = -3;
-const transform = (x, y, angle, scale, tilt = 0) =>
-  `translate(${x}px,${y}px) perspective(1000px) rotateY(${angle}deg) rotateX(${tilt}deg) scale3d(${scale},${scale},${scale})`;
+// Every pose of a leaning book carries a rotation, so that the browser can straighten it evenly.
+const transform = (x, y, angle, scale, tilt = 0, lean = null) =>
+  `translate(${x}px,${y}px)${lean === null ? '' : ` rotate(${lean}deg)`} perspective(1000px) rotateY(${angle}deg) rotateX(${tilt}deg) scale3d(${scale},${scale},${scale})`;
 // Project all eight corners, including the binding thickness. The transform
 // origin is the spine's middle, so scaling also changes the visible top edge.
 function projected(w, h, d, scale) {
@@ -28,13 +29,21 @@ function projected(w, h, d, scale) {
     height: Math.max(...points.map((p) => p.y)) - top,
   };
 }
-export function bookMotionGeometry({ rect, coverRatio, width, height, iconSpace = 0.2, infoSize }) {
+export function bookMotionGeometry({
+  rect,
+  coverRatio,
+  width,
+  height,
+  iconSpace = 0.2,
+  infoSize,
+  lean = 0,
+}) {
   if (
     !rect ||
     ![width, height, coverRatio, rect.width, rect.height].every(
       (v) => Number.isFinite(v) && v > 0,
     ) ||
-    ![rect.left, rect.top, iconSpace].every(Number.isFinite) ||
+    ![rect.left, rect.top, iconSpace, lean].every(Number.isFinite) ||
     iconSpace < 0 ||
     iconSpace > 0.3
   )
@@ -81,7 +90,12 @@ export function bookMotionGeometry({ rect, coverRatio, width, height, iconSpace 
   // Raster at the largest visible pose. A downscale-only animation avoids
   // stretching a shelf-sized compositor bitmap while the cover turns.
   const rasterScale = Math.max(1.12, scale),
-    originShift = (h * (rasterScale - 1)) / 2;
+    originShift = (h * (rasterScale - 1)) / 2,
+    upright = lean ? 0 : null,
+    // The book leans around the lower left corner of its spine, the model turns around its middle.
+    radians = (lean * Math.PI) / 180,
+    leanX = (d / 2) * (Math.cos(radians) - 1) + (h / 2) * Math.sin(radians),
+    leanY = (d / 2) * Math.sin(radians) + (h / 2) * (1 - Math.cos(radians));
   return {
     width: w,
     height: h,
@@ -89,13 +103,24 @@ export function bookMotionGeometry({ rect, coverRatio, width, height, iconSpace 
     scale,
     rasterScale,
     model: { width: w * rasterScale, height: h * rasterScale, depth: d * rasterScale },
-    start: { transform: transform(rect.left + d / 2, rect.top - originShift, 90, 1 / rasterScale) },
+    start: {
+      transform: transform(
+        rect.left + d / 2 + leanX,
+        rect.top - originShift + leanY,
+        90,
+        1 / rasterScale,
+        0,
+        lean || null,
+      ),
+    },
     pull: {
       transform: transform(
         rect.left + d / 2 - 3,
         rect.top - h * 0.07 - originShift,
         90,
         1.12 / rasterScale,
+        0,
+        upright,
       ),
     },
     end: {
@@ -105,6 +130,7 @@ export function bookMotionGeometry({ rect, coverRatio, width, height, iconSpace 
         endY,
         scale / rasterScale,
         endX,
+        upright,
       ),
       x,
       y,

@@ -7,12 +7,13 @@ test('spine is stable, uses supplied cover color and readable foreground', () =>
   assert.deepEqual(makeSpine(b), a);
   assert.equal(a.palette[0], '#23435a');
   assert.ok(contrastRatio(a.palette[0], a.foreground) >= 4.5);
-  assert.ok(a.width >= 46 && a.width <= 96);
+  assert.ok(a.width >= 33 && a.width <= 70);
 });
 test('missing cover still has deterministic colors and bounded width', () => {
   const b = { title: 'Lalka', authors: ['Prus'], pageCount: null };
   assert.deepEqual(makeSpine(b), makeSpine(b));
-  assert.equal(makeSpine({ ...b, pageCount: 100000 }).width, 96);
+  assert.equal(makeSpine({ ...b, pageCount: 100000 }).width, 70);
+  assert.equal(makeSpine({ ...b, pageCount: 1 }).width, 33);
   assert.ok(contrastRatio(makeSpine(b).palette[0], makeSpine(b).foreground) >= 4.5);
 });
 test('saved style is preserved and cover palette supplies an accent', () => {
@@ -25,6 +26,15 @@ test('saved style is preserved and cover palette supplies an accent', () => {
   assert.equal(visual.spineStyle, 4);
   assert.equal(visual.accent, '#d6aa64');
   assert.ok(contrastRatio(visual.accent, visual.accentForeground) >= 4.5);
+});
+
+test('volumes of one author share a format, books of unknown length still differ', () => {
+  const titles = ['Lalka', 'Faraon', 'Emancypantki', 'Placówka', 'Kamizelka', 'Katarynka'],
+    spines = titles.map((title) => makeSpine({ title, authors: ['Bolesław Prus'] })),
+    formats = spines.map((spine) => spine.format);
+  assert.ok(Math.max(...formats) - Math.min(...formats) <= 0.016 + 1e-9);
+  assert.ok(new Set(spines.map((spine) => spine.width)).size > 2);
+  for (const format of formats) assert.ok(format >= 0.84 && format <= 1.05);
 });
 
 test('binding materials remain stable when reading metadata changes', () => {

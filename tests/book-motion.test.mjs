@@ -91,6 +91,7 @@ class Node extends EventTarget {
     return null;
   }
   querySelectorAll(s) {
+    if (s === '.shelf-shade i') return this.shades ?? [];
     return s === '.book' ? (this.books ?? []) : [];
   }
   closest(s) {
@@ -722,4 +723,25 @@ test('each reopened information card starts at the beginning of its content', as
   await f.open();
   assert.equal(f.info.content.scrollTop, 0);
   f.control.destroy();
+});
+
+test('the shelf light and the shadow on the wall leave and return with the book', async () => {
+  const f = fixture(),
+    source = f.source('one'),
+    shade = (id) => Object.assign(new Node(f.target, 'i'), { dataset: { bookId: id } });
+  f.root.shades = [shade('one'), shade('two'), shade('one')];
+  source.style.setProperty('--light-middle', 'rgb(1 2 3)');
+  source.style.setProperty('--spine-ground', '#345');
+  const taken = () => f.root.shades.map((node) => node.classList.contains('book-in-hand'));
+  await f.open();
+  assert.equal(f.volume.style.getPropertyValue('--light-middle'), 'rgb(1 2 3)');
+  assert.equal(f.volume.style.getPropertyValue('--spine-ground'), '#345');
+  assert.deepEqual(taken(), [true, false, true]);
+  assert.equal(f.volume.dataset.returning, undefined);
+  const closing = f.control.close();
+  assert.equal(f.volume.dataset.returning, 'true');
+  f.finish();
+  await closing;
+  assert.deepEqual(taken(), [false, false, false]);
+  assert.equal(f.volume.dataset.returning, undefined);
 });

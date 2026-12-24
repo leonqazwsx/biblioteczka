@@ -58,7 +58,7 @@ test('opening a saved editor automatically searches only when no cover or own sp
     editorFields() {
       return {};
     },
-    fitSpineTitles() {},
+    dressSpines() {},
     spinePreview: {},
     document: { querySelector: () => ({}) },
     coverPicker: {

@@ -152,7 +152,7 @@ test('opening a fresh editor resets the old query, pagination and a cancelled lo
     operation: 0,
     shelfTouched: false,
     populate() {},
-    fitSpineTitles() {},
+    dressSpines() {},
     spinePreview: {},
     document: { querySelector: () => ({ inert: false }) },
   });

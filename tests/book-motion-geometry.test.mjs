@@ -159,3 +159,28 @@ test('invalid measured information dimensions are rejected', () => {
   ])
     assert.throws(() => geometry({ infoSize }));
 });
+
+test('a leaning book is taken from its leaning place and straightens on the way out', () => {
+  const lean = -4,
+    upright = geometry(),
+    g = geometry({ lean });
+  const place = (pose) =>
+      /translate\(([-\d.]+)px,([-\d.]+)px\)/.exec(pose.transform).slice(1).map(Number),
+    turn = (pose) => Number(/ rotate\(([-\d.]+)deg\)/.exec(pose.transform)[1]);
+  assert.deepEqual([g.start, g.pull, g.end].map(turn), [lean, 0, 0]);
+  assert.doesNotMatch(upright.start.transform, / rotate\(/);
+  // The model turns around the middle of the spine; its lower left corner must stay in place.
+  const corner = (pose, degrees) => {
+    const [x, y] = place(pose),
+      angle = (degrees * Math.PI) / 180,
+      { width, height } = base.rect;
+    return [
+      x + (-width / 2) * Math.cos(angle) - (height / 2) * Math.sin(angle),
+      y + (-width / 2) * Math.sin(angle) + (height / 2) * Math.cos(angle),
+    ];
+  };
+  corner(g.start, lean).forEach((value, i) =>
+    assert.ok(Math.abs(value - corner(upright.start, 0)[i]) < 1e-9),
+  );
+  assert.throws(() => geometry({ lean: NaN }), /Invalid/);
+});

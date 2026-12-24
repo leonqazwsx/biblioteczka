@@ -7,8 +7,7 @@ import { renderAboutSettings } from './about-settings.mjs';
 import { renderStorageSettings } from './storage-panel.mjs';
 import { createDraftGuard } from './draft-guard.mjs';
 import { makeSpine } from '../shared/spines.mjs';
-import { createSpineElement } from '../shared/spine-art.mjs';
-import { fitSpineTitles } from '../shared/spine-title-fit.mjs';
+import { createSpineElement, dressSpines } from '../shared/spine-art.mjs';
 import { createSearchController } from './search.mjs';
 import { catalogDraft } from './catalog-selection.mjs';
 import { createEditorCoverPicker } from './cover-editor.mjs';
@@ -1209,7 +1208,7 @@ function showEditor(book) {
   $('search-feedback').textContent = '';
   $('editor').hidden = false;
   coverPicker?.reset();
-  fitSpineTitles(spinePreview);
+  dressSpines(spinePreview);
   document.querySelector('.app-shell').inert = true;
   (book ? $('title') : $('query')).focus();
   if (
@@ -1282,7 +1281,7 @@ spinePanel.append(spinePreview, spineCopy);
 $('book-form').querySelector('details').append(spinePanel);
 $('book-form')
   .querySelector('details')
-  .addEventListener('toggle', () => fitSpineTitles(spinePreview));
+  .addEventListener('toggle', () => dressSpines(spinePreview));
 const spineControls = el('section', 'spine-controls');
 spinePanel.after(spineControls);
 const frameRoot = el('section', 'spine-frame-controls');
@@ -1351,7 +1350,7 @@ function previewColor() {
   if (sameCover) frameEditor.receive(saved?.spine);
   const draft = spineDraft();
   spinePreview.replaceChildren(createSpineElement(draft));
-  fitSpineTitles(spinePreview);
+  dressSpines(spinePreview);
 }
 for (const id of ['title', 'authors', 'isbn', 'page-count', 'publisher', 'spine-color'])
   $(id).addEventListener('input', previewColor);

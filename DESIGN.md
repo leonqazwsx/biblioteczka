@@ -17,3 +17,5 @@ Wspólne przyciski i pola, etykiety, focus, błędy przy formularzu oraz krótki
 Aktualizacja 0.3: scenę opisuje public/shared/room-scene.mjs; tło i książki skalują się razem. Siedem wnęk 2–3–2, osobna ruchoma warstwa grzbietu, przednie krawędzie odtwarzane z tła. Motywy: Dzień i Wieczór.
 
 0.4: ilustracja jest osobną warstwą pod tekstem aplikacji, centralnie kadrowaną bez deformacji. Napisy mają ciemny półprzezroczysty podkład. AI domyślnie wyłączone, osobne potwierdzenie w dialogu HTML; ręczny import grzbietu niezależny od API.
+
+Realistyczne książki: grzbiet jest „drukowany” na canvasie z kolorów okładki (public/shared/spine-print.mjs), a światło, zagięcia oprawy i cienie dokłada CSS. Punkt zbiegu i kierunek cienia każdego pokoju opisuje public/shared/room-optics.mjs. Światło na półkach pochodzi z pomiaru zdjęć: po zmianie zdjęcia lub wnęk uruchom `node tools/measure-room-light.mjs`, który zapisuje public/shared/room-light-data.mjs. Nowy pokój potrzebuje kamery i pomiaru; pilnują tego testy. Własna ilustracja grzbietu nie dostaje napisów.

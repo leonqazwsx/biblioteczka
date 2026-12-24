@@ -28,7 +28,7 @@
   backface-visibility: hidden;
   box-sizing: border-box;
   pointer-events: none;
-  background: var(--spine);
+  background: var(--spine-ground, var(--spine));
 }
 .book-volume-front {
   inset: 0;
@@ -103,6 +103,21 @@
     #07070630
   );
   pointer-events: none;
+}
+/* In the hand the book leaves the light of the shelf; on the way back it returns to it. */
+#book-motion-volume .spine-light {
+  opacity: 0;
+  border-radius: inherit;
+  transition: opacity 700ms ease-out;
+}
+@starting-style {
+  #book-motion-volume .spine-light {
+    opacity: 1;
+  }
+}
+#book-motion-volume[data-returning='true'] .spine-light {
+  opacity: 1;
+  transition: opacity 520ms ease-in;
 }
 .book-volume-pages {
   width: calc(var(--volume-depth) - 3px);
@@ -239,6 +254,7 @@ body[data-scene-lighting='evening'] .book-motion-info {
 }
 @media (prefers-reduced-motion: reduce) {
   #book-motion-volume,
+  #book-motion-volume .spine-light,
   .book-motion-info {
     transition: none;
   }

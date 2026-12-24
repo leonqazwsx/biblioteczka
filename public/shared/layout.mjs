@@ -79,7 +79,7 @@ export function buildPages(state, { width, height, scene = getRoomScene(state.se
       spineProperties.set(book, art);
     }
     const h = Math.min(
-        (scene.bookHeight / 941) * fit.height * scale * (0.92 + art.spineStyle * 0.016),
+        (scene.bookHeight / 941) * fit.height * scale * art.format,
         slot.books.height * fit.height * 0.96,
       ),
       result = {

@@ -2,6 +2,17 @@ import { bookMotionGeometry } from './book-motion-geometry.mjs';
 import { readingDateLabel } from '../shared/reading-date.mjs';
 import { t } from '../shared/i18n.mjs';
 
+// Colours and shelf light of the binding, so that the book does not change as it leaves the row.
+const CARRIED = [
+  '--spine',
+  '--spine-ground',
+  '--letter',
+  '--spine-accent',
+  '--light-top',
+  '--light-middle',
+  '--light-foot',
+];
+
 export function loadBookCover(
   book,
   {
@@ -106,6 +117,7 @@ export function createBookMotion({
     hideInfo();
     shadow.hidden = true;
     volume.replaceChildren();
+    delete volume.dataset.returning;
     volume.setAttribute('aria-busy', 'false');
     status.textContent = '';
   }
@@ -118,7 +130,7 @@ export function createBookMotion({
     current.animation?.cancel();
     current.shadowAnimation?.cancel();
     if (active !== current) return;
-    current.source.classList.remove('book-in-hand');
+    for (const node of current.taken) node.classList.remove('book-in-hand');
     active = null;
     hide();
     const focus = target.activeElement;
@@ -146,6 +158,7 @@ export function createBookMotion({
           pose = live && live !== 'none' ? live : current.geometry.end.transform;
         const opacity = Number(windowTarget.getComputedStyle?.(shadow)?.opacity ?? 0.45);
         volume.style.transform = pose;
+        volume.dataset.returning = 'true';
         shadow.style.transform = getTransform(shadow) || 'none';
         current.animation?.cancel();
         current.shadowAnimation?.cancel();
@@ -197,8 +210,10 @@ export function createBookMotion({
     return node;
   }
   function build(book, source, image, geometry) {
-    const front = face('book-volume-front');
-    front.append(image);
+    const front = face('book-volume-front'),
+      light = target.createElement('span');
+    light.className = 'spine-light';
+    front.append(image, light);
     const spine = face('book-volume-spine'),
       context = target.createElement('span'),
       visual = source.querySelector('.spine-visual')?.cloneNode(true);
@@ -222,7 +237,7 @@ export function createBookMotion({
       transform: geometry.start.transform,
     });
     volume.style.setProperty('--volume-depth', geometry.model.depth + 'px');
-    for (const property of ['--spine', '--letter', '--spine-accent'])
+    for (const property of CARRIED)
       volume.style.setProperty(property, source.style.getPropertyValue(property));
     volume.setAttribute('aria-label', t('Odłóż książkę: ') + book.title);
     volume.setAttribute('aria-busy', 'true');
@@ -235,7 +250,12 @@ export function createBookMotion({
     info.style.setProperty('--info-height', geometry.info.height + 'px');
     volume.hidden = false;
     shadow.hidden = false;
-    source.classList.add('book-in-hand');
+    // The shadow on the wall leaves together with the book.
+    const taken = [source, ...root.querySelectorAll('.shelf-shade i')].filter(
+      (node) => node.dataset.bookId === book.id,
+    );
+    for (const node of taken) node.classList.add('book-in-hand');
+    return taken;
   }
   async function open(book) {
     if (disposed || blocked()) return;
@@ -278,10 +298,10 @@ export function createBookMotion({
           ...viewport(),
           iconSpace: getIconSpace(),
           infoSize,
+          lean: Number.parseFloat(source.style.getPropertyValue('--book-lean')) || 0,
         });
       pending = null;
-      build(book, source, image, geometry);
-      const current = { book, source, geometry };
+      const current = { book, source, geometry, taken: build(book, source, image, geometry) };
       active = current;
       if (reducedMotion.matches) {
         volume.style.transform = geometry.end.transform;

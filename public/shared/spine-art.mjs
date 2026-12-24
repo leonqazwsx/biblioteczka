@@ -1,30 +1,6 @@
 import { makeSpine } from './spines.mjs';
 import { effectiveSpineFrame } from './spine-frame.mjs';
-const motifs = [
-  [['path', { d: 'M4 20H36M8 16H32M8 24H32M16 20l4-4 4 4-4 4Z' }]],
-  [
-    [
-      'path',
-      { d: 'M20 32V9M20 17C7 18 8 7 8 7c9 0 12 10 12 10Zm0 8c13 0 12-10 12-10-9 0-12 10-12 10Z' },
-    ],
-  ],
-  [
-    ['circle', { cx: 20, cy: 20, r: 11 }],
-    ['path', { d: 'M7 20H33M20 7V33M12 12l16 16M12 28l16-16' }],
-  ],
-  [
-    ['path', { d: 'M20 5l4 11 12 4-12 4-4 11-4-11-12-4 12-4Z' }],
-    ['circle', { cx: 6, cy: 7, r: 1 }],
-    ['circle', { cx: 34, cy: 33, r: 1 }],
-  ],
-  [['path', { d: 'M7 10H33V30H7ZM7 10l26 20M7 30l26-20M20 10V30' }]],
-  [
-    [
-      'path',
-      { d: 'M20 5C8 5 5 14 9 20c4 6 18 6 22 0 4-6 1-15-11-15Zm0 6v21M13 17l7 6 7-6M10 34H30' },
-    ],
-  ],
-];
+import { printSpine } from './spine-print.mjs';
 export function createSpineElement(
   book,
   { document = globalThis.document, interactive = false } = {},
@@ -54,22 +30,11 @@ export function createSpineElement(
     node.setAttribute('aria-hidden', 'true');
     return node;
   };
-  const ornament = span('spine-ornament'),
-    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 40 40');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '1.1');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const [tag, attrs] of motifs[visual.spineStyle]) {
-    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
-    svg.append(node);
-  }
-  ornament.append(svg);
   const face = document.createElement('span');
   face.className = 'spine-visual';
   face.setAttribute('aria-hidden', 'true');
+  const binding = { book, visual, face, source: null, loaded: true };
+  bindings.set(root, binding);
   const hasSpine = /^[a-f0-9]{64}$/.test(book.spine?.assetId ?? ''),
     hasCover = /^[a-f0-9]{64}$/.test(book.coverId ?? '');
   if (hasSpine || hasCover) {
@@ -84,14 +49,21 @@ export function createSpineElement(
       img.style.setProperty('object-position', crop.x + '% ' + crop.y + '%');
       img.style.setProperty('transform-origin', crop.x + '% ' + crop.y + '%');
       img.style.setProperty('transform', crop.zoom === 1 ? 'none' : 'scale(' + crop.zoom + ')');
+      Object.assign(binding, { source: img, artwork: kind, loaded: false });
       img.src = kind === 'spine' ? '/spines/' + book.spine.assetId : '/covers/' + book.coverId;
     }
+    img.onload = () => {
+      binding.loaded = true;
+      dress(root);
+    };
     img.onerror = () => {
       if (face.dataset.artwork === 'spine' && hasCover) showArtwork('cover');
       else {
         delete face.dataset.illustrated;
         delete face.dataset.artwork;
         img.remove?.();
+        Object.assign(binding, { source: null, artwork: null, loaded: true });
+        dress(root);
       }
       root.dataset.imageError = 'true';
       root.dispatchEvent?.(new Event('spine-image-error', { bubbles: true }));
@@ -99,12 +71,71 @@ export function createSpineElement(
     showArtwork(hasSpine ? 'spine' : 'cover');
     face.append(img);
   }
-  face.append(
-    span('spine-surface'),
-    span('spine-inlay'),
-    ornament,
-    span('spine-title', book.title),
-  );
+  face.append(span('spine-title', book.title), span('spine-light'));
   root.append(face);
   return root;
+}
+
+const bindings = new WeakMap(),
+  prints = new Map(),
+  PRINT_LIMIT = 400;
+// A printed spine replaces the raw cover once the element has a size on screen. An own
+// illustration stays as the user framed it.
+function dress(root) {
+  const binding = bindings.get(root);
+  if (!binding?.density || !binding.loaded || binding.artwork === 'spine' || !root.isConnected)
+    return;
+  const { book, visual, face, source, density } = binding,
+    width = Math.round(root.offsetWidth * density),
+    height = Math.round(root.offsetHeight * density);
+  if (!width || !height) return;
+  const key = JSON.stringify([
+    source && book.coverId,
+    book.title,
+    book.authors,
+    visual.palette,
+    visual.material,
+    width,
+    height,
+  ]);
+  if (binding.key === key) return;
+  binding.key = key;
+  const document = root.ownerDocument;
+  let print = prints.get(key);
+  prints.delete(key);
+  try {
+    if (!print) {
+      const canvas = document.createElement('canvas');
+      Object.assign(canvas, { width, height });
+      const ground = printSpine(canvas, { book, visual, cover: source });
+      print = { ground, src: canvas.toDataURL('image/png') };
+    }
+  } catch {
+    face.dataset.print = 'failed';
+    return;
+  }
+  prints.set(key, print);
+  if (prints.size > PRINT_LIMIT) prints.delete(prints.keys().next().value);
+  const image = document.createElement('img');
+  Object.assign(image, { className: 'spine-image spine-print', alt: '', draggable: false });
+  image.src = print.src;
+  face.querySelector('.spine-print')?.remove();
+  face.prepend(image);
+  face.dataset.print = 'ready';
+  root.style.setProperty('--spine-ground', print.ground);
+}
+// Density is the number of printed pixels per CSS pixel. The wallpaper prints at about the
+// resolution of its photograph, so that books are neither sharper nor softer than the room.
+export function dressSpines(root, { density = 2 } = {}) {
+  if (!root?.isConnected) return;
+  const spines = [...root.querySelectorAll('.spine-art')].filter((art) => bindings.has(art));
+  const fonts = root.ownerDocument?.fonts;
+  const start = () => {
+    for (const art of spines) {
+      bindings.get(art).density = density;
+      dress(art);
+    }
+  };
+  if (!fonts || fonts.check('600 20px ShelfLiterata')) start();
+  else fonts.load('600 20px ShelfLiterata').then(start, start);
 }
