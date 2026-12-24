@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import { setTimeout as delay } from 'node:timers/promises';
 import { problem } from './domain.mjs';
 import { t } from '../public/shared/i18n.mjs';
 
@@ -12,6 +13,29 @@ const inUse = () =>
       'Ten folder danych jest już używany albo jego właściciela nie można bezpiecznie potwierdzić. Zamknij drugą Biblioteczkę i spróbuj ponownie.',
     ),
   );
+
+// Windows answers EPERM both while a rival is removing the same entry and when
+// access is really denied. Only the rival's denial passes, so a lasting one is thrown.
+async function retryDenied(operation) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (!['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || attempt >= 5) throw error;
+      await delay(20 * 2 ** attempt);
+    }
+  }
+}
+
+// An empty lock has no owner: every owner is published with its file already inside.
+// rmdir refuses a nonempty directory, so a rival that publishes meanwhile is kept.
+async function removeEmptyLock(lock) {
+  try {
+    await retryDenied(() => fs.rmdir(lock));
+  } catch (error) {
+    if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(error.code)) throw error;
+  }
+}
 
 // Each owner is published as a complete, nonempty directory. Removing only an
 // immutable owner filename cannot erase a successor even if recovery races.
@@ -39,7 +63,7 @@ export async function acquireDataLock(dataDir) {
         acquired = true;
         break;
       } catch (error) {
-        const stat = await fs.lstat(lock).catch((e) => {
+        const stat = await retryDenied(() => fs.lstat(lock)).catch((e) => {
           if (e.code === 'ENOENT') return null;
           throw e;
         });
@@ -55,6 +79,10 @@ export async function acquireDataLock(dataDir) {
       } catch (error) {
         if (error.code === 'ENOENT') continue;
         throw inUse();
+      }
+      if (!names.length) {
+        await removeEmptyLock(lock);
+        continue;
       }
       if (names.length !== 1 || !/^owner-[0-9a-f-]+\.json$/.test(names[0])) throw inUse();
       const previousFile = path.join(lock, names[0]);
@@ -85,16 +113,12 @@ export async function acquireDataLock(dataDir) {
       }
       // Never use age as evidence of death (sleep, slow startup and PID reuse).
       try {
-        await fs.unlink(previousFile);
+        await retryDenied(() => fs.unlink(previousFile));
       } catch (error) {
         if (error.code === 'ENOENT') continue;
         throw error;
       }
-      try {
-        await fs.rmdir(lock);
-      } catch (error) {
-        if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(error.code)) throw error;
-      }
+      await removeEmptyLock(lock);
     }
     if (!acquired) throw inUse();
   } finally {
@@ -115,11 +139,7 @@ export async function acquireDataLock(dataDir) {
         }
         throw error;
       }
-      try {
-        await fs.rmdir(lock);
-      } catch (error) {
-        if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(error.code)) throw error;
-      }
+      await removeEmptyLock(lock);
       released = true;
     },
   };
